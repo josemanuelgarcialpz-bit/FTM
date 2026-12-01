@@ -1,0 +1,3816 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FTM" />
+  <title>FTM — Functional Training Method · v2.8</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0b0e11;
+      --bg-card: rgba(19, 24, 31, 0.88);
+      --bg-card-solid: #13181f;
+      --bg-elevated: rgba(28, 35, 46, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(10, 186, 181, 0.38);
+      --text-primary: #f3f6fa;
+      --text-secondary: #9aa4b2;
+      --text-muted: #697485;
+      --tiffany: #0abab5;
+      --tiffany-dim: rgba(10, 186, 181, 0.14);
+      --tiffany-glow: rgba(10, 186, 181, 0.32);
+      --font-scale: 1;
+    }
+
+    html.light-theme {
+      --bg-primary: #f2f5f8;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-solid: #ffffff;
+      --bg-elevated: rgba(241, 245, 249, 0.96);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(10, 186, 181, 0.45);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --tiffany: #089e9a;
+      --tiffany-dim: rgba(10, 186, 181, 0.12);
+      --tiffany-glow: rgba(10, 186, 181, 0.25);
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .ftm-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.15rem;
+      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .ftm-card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.95rem;
+    }
+
+    /* Marca de agua SVG fija detrás de todas las pantallas al hacer scroll */
+    .ftm-watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.055;
+    }
+
+    /* Pantalla de entrada (Splash Screen) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #16202a 0%, #0b0e11 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #splash-screen.splash-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    @keyframes shieldFloat {
+      0%, 100% { transform: translateY(0px); filter: drop-shadow(0 16px 34px rgba(10, 186, 181, 0.30)); }
+      50% { transform: translateY(-6px); filter: drop-shadow(0 24px 44px rgba(10, 186, 181, 0.44)); }
+    }
+
+    .shield-hero {
+      animation: shieldFloat 3.4s ease-in-out infinite;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--tiffany);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(10, 186, 181, 0.55);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--tiffany);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(10, 186, 181, 0.55);
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(10, 186, 181, 0.28); border-radius: 999px; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .tab-pill-active {
+      background: var(--tiffany);
+      color: #061314 !important;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--tiffany-glow);
+    }
+
+    .superset-group-box {
+      border: 1.5px solid rgba(10, 186, 181, 0.52);
+      background: linear-gradient(145deg, rgba(10, 186, 181, 0.09) 0%, rgba(19, 24, 31, 0.92) 48%);
+    }
+    html.light-theme .superset-group-box {
+      background: linear-gradient(145deg, rgba(10, 186, 181, 0.10) 0%, rgba(255, 255, 255, 0.95) 48%);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0abab5] selection:text-[#061314]">
+
+  <!-- MARCA DE AGUA CENTRAL FIJA AL HACER SCROLL -->
+  <div class="ftm-watermark" aria-hidden="true">
+    <svg width="340" height="380" viewBox="0 0 240 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="120,10 222,68 222,196 120,258 18,196 18,68" stroke="#94a3b8" stroke-width="6" fill="none"/>
+      <polygon points="120,24 208,75 208,189 120,244 32,189 32,75" stroke="#0abab5" stroke-width="3" fill="none"/>
+      <path d="M48 92 H96 V112 H68 V128 H90 V148 H68 V184 H48 Z" fill="#94a3b8"/>
+      <path d="M98 92 H142 V112 H130 V184 H110 V112 H98 Z" fill="#0abab5"/>
+      <path d="M148 92 H170 L182 132 L194 92 H214 V184 H196 V126 L184 166 H180 L168 126 V184 H148 Z" fill="#94a3b8"/>
+    </svg>
+  </div>
+
+  <!-- PANTALLA DE ENTRADA (SPLASH SCREEN) CON ESCUDO METÁLICO F (PLATA) + T (AZUL/TURQUESA) + M (PLATA) -->
+  <div id="splash-screen" role="dialog" aria-label="Bienvenida FTM">
+    <div class="w-full flex justify-between items-center max-w-md mx-auto">
+      <span class="text-[11px] font-semibold tracking-widest uppercase text-slate-400">Garcitech System</span>
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0abab5]/15 text-[#0abab5] border border-[#0abab5]/30">v2.8</span>
+    </div>
+
+    <div class="flex flex-col items-center text-center my-auto px-4 max-w-md">
+      <div class="shield-hero mb-5">
+        <svg width="176" height="196" viewBox="0 0 260 288" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="silverBevel" x1="20" y1="12" x2="240" y2="276" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="25%" stop-color="#94a3b8"/>
+              <stop offset="50%" stop-color="#e2e8f0"/>
+              <stop offset="78%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+            <linearGradient id="darkShieldBg" x1="36" y1="26" x2="224" y2="260" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#18202a"/>
+              <stop offset="55%" stop-color="#0d1117"/>
+              <stop offset="100%" stop-color="#080b0f"/>
+            </linearGradient>
+            <linearGradient id="tTurquoise" x1="130" y1="68" x2="130" y2="224" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5eead4"/>
+              <stop offset="50%" stop-color="#14b8a6"/>
+              <stop offset="100%" stop-color="#0891b2"/>
+            </linearGradient>
+            <linearGradient id="letterSilver" x1="50" y1="90" x2="210" y2="205" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="55%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          <!-- Escudo exterior metálico -->
+          <polygon points="130,10 238,68 238,196 130,276 22,196 22,68" fill="url(#silverBevel)"/>
+          <polygon points="130,21 226,74 226,190 130,263 34,190 34,74" fill="url(#darkShieldBg)"/>
+          <polygon points="130,30 216,78 216,185 130,252 44,185 44,78" stroke="#64748b" stroke-width="2" fill="none"/>
+
+          <!-- Letra F plateada izquierda -->
+          <path d="M56 96 H106 V117 H78 V136 H100 V156 H78 V196 H56 Z" fill="url(#letterSilver)" stroke="#1e293b" stroke-width="2"/>
+
+          <!-- Letra T central en azul/turquesa dominante -->
+          <path d="M98 74 H162 V98 H141 V222 H119 V98 H98 Z" fill="url(#tTurquoise)" stroke="#0f172a" stroke-width="2.5"/>
+
+          <!-- Letra M plateada derecha -->
+          <path d="M154 96 H176 L190 144 L204 96 H226 V196 H206 V134 L192 182 H188 L174 134 V196 H154 Z" fill="url(#letterSilver)" stroke="#1e293b" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+        Functional Training Method
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-xs leading-relaxed mb-6">
+        Autorregulación inteligente, volumen basado en evidencia científica y adaptación biomecánica en tiempo real.
+      </p>
+
+      <div class="w-60 h-1.5 bg-slate-800 rounded-full overflow-hidden mb-6 border border-white/5">
+        <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-[#0abab5] to-teal-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+      </div>
+
+      <button id="btn-enter-app" onclick="closeSplash()" class="px-8 py-3.5 rounded-2xl bg-[#0abab5] hover:bg-[#09a39e] active:scale-95 text-[#061314] font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-[#0abab5]/30 transition cursor-pointer">
+        ENTRAR AHORA
+      </button>
+    </div>
+
+    <div class="text-center">
+      <p class="text-xs font-medium text-slate-400 tracking-wide">
+        Developed by <span class="text-[#0abab5] font-bold">Garcitech</span> · v2.8
+      </p>
+    </div>
+  </div>
+
+  <!-- CABECERA SUPERIOR STICKY -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl border-b border-white/10 px-4 py-3" style="background: rgba(11, 14, 17, 0.82);" id="main-header">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <button onclick="openSplash()" class="flex items-center gap-2.5 text-left group cursor-pointer" title="Ver pantalla de presentación">
+        <svg width="34" height="38" viewBox="0 0 260 288" fill="none" class="shrink-0 group-hover:scale-105 transition">
+          <polygon points="130,10 238,68 238,196 130,276 22,196 22,68" fill="#cbd5e1"/>
+          <polygon points="130,22 225,74 225,189 130,261 35,189 35,74" fill="#10151c"/>
+          <path d="M56 98 H104 V117 H78 V136 H98 V155 H78 V194 H56 Z" fill="#e2e8f0"/>
+          <path d="M100 76 H160 V98 H140 V220 H120 V98 H100 Z" fill="#14b8a6"/>
+          <path d="M156 98 H176 L190 144 L204 98 H224 V194 H205 V135 L192 180 H188 L175 135 V194 H156 Z" fill="#e2e8f0"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base tracking-tight">FTM</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0abab5]/15 text-[#0abab5]">v2.8</span>
+          </div>
+          <p class="text-[11px] leading-none" style="color: var(--text-secondary);">Functional Training Method</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="header-week-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#0abab5]/15 text-[#0abab5] border border-[#0abab5]/25">
+          Sem 1 · Mesociclo
+        </span>
+        <button onclick="openDualTimerModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-strong); color: var(--tiffany);">
+          <span>⏱️</span>
+          <span id="header-timer-label">Reloj Dual</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="relative z-10 max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 pb-28 space-y-4">
+
+    <!-- ==================== PESTAÑA 1: HOY ==================== -->
+    <section id="view-hoy" class="space-y-4">
+
+      <!-- Selector de Sesión Activa (Día 1, Día 2...) + Enfoque + Poco Tiempo + Superseries -->
+      <div class="ftm-card p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Entrenamiento del Día</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <select id="today-session-select" onchange="changeActiveDayIndex(this.value)" class="font-extrabold text-lg bg-transparent border-b border-dashed border-[#0abab5]/50 focus:outline-none cursor-pointer pr-2">
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="btn-short-time" onclick="toggleShortTime()" class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer" style="border-color: var(--border-subtle); background: var(--bg-elevated);">
+              <span>⚡</span>
+              <span>Poco Tiempo</span>
+            </button>
+            <button id="btn-superset-toggle" onclick="toggleAntagonistSupersets()" class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer" style="border-color: var(--border-subtle); background: var(--bg-elevated);">
+              <span>🔗</span>
+              <span>Superseries Antag.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Enfoque -->
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Enfoque de la sesión</label>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+            <button onclick="setFocusMode('fuerza')" data-focus="fuerza" class="focus-btn py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer">Normal / Fuerza</button>
+            <button onclick="setFocusMode('hibrida')" data-focus="hibrida" class="focus-btn py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer">Híbrida</button>
+            <button onclick="setFocusMode('cardio')" data-focus="cardio" class="focus-btn py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer">Solo Cardio</button>
+          </div>
+        </div>
+
+        <!-- Energía Diaria + Material / Modo Viaje -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Energía diaria (Autorregulación)</label>
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+              <button onclick="setEnergyLevel('baja')" data-energy="baja" class="energy-btn py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">🔋 Baja</button>
+              <button onclick="setEnergyLevel('normal')" data-energy="normal" class="energy-btn py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">⚡ Normal</button>
+              <button onclick="setEnergyLevel('alta')" data-energy="alta" class="energy-btn py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">🔥 Alta</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">Material / Modo Viaje (Combinable)</label>
+            <div class="flex flex-wrap gap-1.5" id="equipment-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESCALA DE DOLOR / MOLESTIA (1–10) POR ZONA -->
+      <div class="ftm-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🩺</span>
+            <div>
+              <h2 class="text-sm font-bold">Molestias o Lesiones (Escala 1–10)</h2>
+              <p class="text-[11px]" style="color: var(--text-secondary);">1–3: autorregulación suave (+1 RIR) · 4–10: sustitución automática segura</p>
+            </div>
+          </div>
+          <button id="btn-clear-injuries" onclick="clearAllInjuries()" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition cursor-pointer">
+            Limpiar todo
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" id="injury-zone-chips"></div>
+        <div id="active-injuries-panel" class="space-y-2.5"></div>
+      </div>
+
+      <!-- REGULADOR INTERACTIVO DEL MEDIDOR DE CARGA (0–100 PTS) -->
+      <div class="ftm-card p-4 space-y-3" id="today-load-card">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold">Regulador de Carga de Sesión</h2>
+              <span id="today-load-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">58 pts · Óptimo</span>
+            </div>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Ajusta la carga deseada: autorregula automáticamente RIR y series</p>
+          </div>
+          <button onclick="restoreTodayLoad()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border hover:border-[#0abab5] transition cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            ↺ Restaurar
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="stepTodayLoad(-5)" class="px-3 py-2 rounded-xl text-xs font-extrabold border active:scale-95 transition shrink-0 cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            −5 pts
+          </button>
+          <div class="flex-1 space-y-1.5">
+            <input type="range" id="today-load-slider" min="0" max="100" value="58" oninput="onTodayLoadSlider(this.value)" />
+            <div class="flex justify-between text-[10px] font-semibold px-0.5" style="color: var(--text-muted);">
+              <span class="text-emerald-400">0–64 Óptimo</span>
+              <span class="text-amber-400">65–82 Riesgo mod.</span>
+              <span class="text-rose-400">83–100 Sobrecarga</span>
+            </div>
+          </div>
+          <button onclick="stepTodayLoad(5)" class="px-3 py-2 rounded-xl text-xs font-extrabold border active:scale-95 transition shrink-0 cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            +5 pts
+          </button>
+        </div>
+
+        <div id="today-load-feedback" class="text-xs px-3 py-2 rounded-xl flex items-center justify-between gap-2" style="background: var(--bg-elevated); color: var(--text-secondary);">
+          <span>Estímulo productivo y recuperación óptima garantizada.</span>
+          <span class="font-bold text-[#0abab5] shrink-0">0 kg vol.</span>
+        </div>
+      </div>
+
+      <!-- REUBICADOR INTELIGENTE (< MEV) -->
+      <div id="mev-relocator-banner" class="hidden ftm-card p-3.5 border-amber-500/40 bg-amber-500/10">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">🧩</span>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Reubicador Inteligente (&lt; MEV)</h3>
+            </div>
+            <p id="mev-relocator-text" class="text-xs leading-relaxed" style="color: var(--text-primary);"></p>
+          </div>
+          <button onclick="applyMevRelocation()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+            + Recuperar
+          </button>
+        </div>
+      </div>
+
+      <!-- MOVILIDAD DIARIA INICIAL -->
+      <div id="daily-mobility-card" class="ftm-card p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#0abab5]/15 text-[#0abab5] flex items-center justify-center font-bold text-base shrink-0">🧘</div>
+          <div>
+            <h3 class="text-xs font-bold">Movilidad y Activación Inicial (5 min)</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Cat-cow, rotación torácica, movilidad de cadera y activación escapular.</p>
+          </div>
+        </div>
+        <button id="btn-mobility-done" onclick="toggleMobilityDone()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 cursor-pointer" style="border-color: var(--border-subtle); background: var(--bg-elevated);">
+          Marcar
+        </button>
+      </div>
+
+      <!-- BLOQUE PRINCIPAL DE EJERCICIOS -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">Bloque Principal</h2>
+            <p id="superset-mode-hint" class="hidden text-[11px] text-[#0abab5] font-medium">Agrupado en superseries antagonistas editables [A1 + A2]</p>
+          </div>
+          <button onclick="openCatalogModal('today', null)" class="px-3 py-1.5 rounded-xl bg-[#0abab5]/15 hover:bg-[#0abab5]/25 text-[#0abab5] border border-[#0abab5]/30 text-xs font-bold transition cursor-pointer">
+            + Añadir ejercicio
+          </button>
+        </div>
+
+        <div id="today-exercises-container" class="space-y-3"></div>
+      </div>
+
+      <!-- BLOQUE FINISHER / HIIT / CORE EDITABLE -->
+      <div class="ftm-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🔥</span>
+              <h2 class="text-sm font-bold">Bloque Finisher / HIIT / Core</h2>
+            </div>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Ajuste automático según déficits MEV/MAV sin superar el MRV · Acceso a todo el catálogo</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="suggestOptimalFinisher()" class="px-3 py-1.5 rounded-xl bg-[#0abab5] hover:bg-[#09a39e] text-[#061314] font-extrabold text-xs shadow-sm transition cursor-pointer">
+              ✨ Sugerir Finisher Óptimo según Volumen
+            </button>
+            <button onclick="openFinisherCatalogModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              + Añadir
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs" style="background: var(--bg-elevated);">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold" style="color: var(--text-secondary);">Rondas:</span>
+            <button onclick="changeFinisherRounds(-1)" class="w-7 h-7 rounded-lg font-bold border flex items-center justify-center cursor-pointer" style="border-color: var(--border-subtle);">−</button>
+            <span id="finisher-rounds-val" class="font-extrabold text-[#0abab5] w-5 text-center">3</span>
+            <button onclick="changeFinisherRounds(1)" class="w-7 h-7 rounded-lg font-bold border flex items-center justify-center cursor-pointer" style="border-color: var(--border-subtle);">+</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold" style="color: var(--text-secondary);">Formato:</span>
+            <select id="finisher-format-select" onchange="updateFinisherFormat(this.value)" class="bg-transparent font-bold text-[#0abab5] focus:outline-none cursor-pointer">
+              <option value="30s trabajo / 15s desc">30" trabajo / 15" desc</option>
+              <option value="40s trabajo / 20s desc">40" trabajo / 20" desc</option>
+              <option value="EMOM 8 min">EMOM 8 min</option>
+              <option value="Por reps controladas">Por reps controladas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="finisher-items-container" class="space-y-2"></div>
+      </div>
+
+      <!-- BOTÓN COMPLETAR Y GUARDAR SESIÓN + FEEDBACK INMEDIATO TRAS FINALIZAR -->
+      <div class="ftm-card p-4 space-y-3 border-[#0abab5]/35">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold">Completar y Guardar Sesión</h3>
+            <p id="session-log-status" class="text-xs" style="color: var(--text-secondary);">Registra la sesión en el historial y rellena las barras semanales de Progreso.</p>
+          </div>
+          <button id="btn-complete-session" onclick="toggleCompleteTodaySession()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#0abab5] hover:bg-[#09a39e] text-[#061314] font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#0abab5]/25 transition cursor-pointer">
+            ✓ Completar y Guardar Sesión
+          </button>
+        </div>
+
+        <div id="session-post-feedback" class="hidden p-3.5 rounded-2xl border space-y-1.5 text-xs" style="background: var(--bg-elevated); border-color: var(--border-strong);"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: PLAN ==================== -->
+    <section id="view-plan" class="hidden space-y-4">
+      <div class="ftm-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Planificación Semanal</span>
+            <h2 class="text-base font-extrabold">Volumen Planteado para la Semana</h2>
+          </div>
+          <span id="plan-total-sets-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-[#0abab5]/15 text-[#0abab5]">0 series ef.</span>
+        </div>
+        <p class="text-[11px]" style="color: var(--text-secondary);">
+          Series efectivas planificadas por grupo muscular con marcas <strong>MEV</strong> (mínimo efectivo) y <strong>MRV</strong> (máximo recuperable). Solo varía si editas los ejercicios o cargas del plan.
+        </p>
+        <div id="plan-weekly-volume-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+      </div>
+
+      <div class="space-y-3" id="plan-sessions-list"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: PROGRESO ==================== -->
+    <section id="view-progreso" class="hidden space-y-4">
+      <!-- Resumen de Estado al Final / Acumulado de la Semana -->
+      <div id="weekly-status-summary-card" class="ftm-card p-4 space-y-2 border-[#0abab5]/35"></div>
+
+      <!-- Diagrama de barras horizontales dinámicas idéntico al formato de Plan -->
+      <div class="ftm-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Progreso Real de la Semana</span>
+            <h2 class="text-base font-extrabold">Volumen Semanal Completado</h2>
+          </div>
+          <span id="progress-completed-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-[#0abab5]/15 text-[#0abab5]">0 / 4 sesiones</span>
+        </div>
+        <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">
+          Las barras se rellenan conforme completas entrenamientos (incluyendo ejercicios manuales y adaptaciones). Conteo científico: <strong>1.0×</strong> directa, <strong>0.6×</strong> press superior → hombros, <strong>0.5×</strong> músculo secundario manual, <strong>0.35×</strong> sinergista indirecto.
+        </p>
+
+        <div id="progress-sessions-toggle-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5"></div>
+        <div id="progress-weekly-volume-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+      </div>
+
+      <!-- Historial Desplegable de Sesiones Completadas -->
+      <div class="ftm-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold">Historial Desplegable de Sesiones Completadas</h2>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Pincha en cada sesión para ver todos los ejercicios, series, repeticiones y pesos realizados</p>
+          </div>
+          <button onclick="resetWeeklyProgress()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border hover:border-rose-400 hover:text-rose-400 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Reiniciar semana
+          </button>
+        </div>
+        <div id="progress-session-history" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: AJUSTES ==================== -->
+    <section id="view-ajustes" class="hidden space-y-4">
+
+      <!-- SECCIÓN 1: APARIENCIA, LETRA Y BLOQUE -->
+      <div class="ftm-card p-4 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Personalización</span>
+          <h2 class="text-base font-extrabold">APARIENCIA, LETRA Y BLOQUE</h2>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Tamaño de letra</label>
+          <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+            <button onclick="setFontScale(1, 'Normal')" data-fscale="1" class="fscale-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Normal</button>
+            <button onclick="setFontScale(1.08, 'Grande')" data-fscale="1.08" class="fscale-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Grande</button>
+            <button onclick="setFontScale(1.16, 'Muy grande')" data-fscale="1.16" class="fscale-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Muy grande</button>
+            <button onclick="setFontScale(1.24, 'Extra')" data-fscale="1.24" class="fscale-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Extra</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Tema visual</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+              <button onclick="setTheme('dark')" id="btn-theme-dark" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer">🌙 Oscuro</button>
+              <button onclick="setTheme('light')" id="btn-theme-light" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer">☀️ Claro</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Movilidad diaria inicial</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+              <button onclick="setMobilitySetting(true)" id="btn-mob-on" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Activado</button>
+              <button onclick="setMobilitySetting(false)" id="btn-mob-off" class="py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Desactivado</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Semana del bloque (Mesociclo)</label>
+          <div class="grid grid-cols-5 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+            <button onclick="setBlockWeek('Sem 1')" data-bweek="Sem 1" class="bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Sem 1</button>
+            <button onclick="setBlockWeek('Sem 2')" data-bweek="Sem 2" class="bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Sem 2</button>
+            <button onclick="setBlockWeek('Sem 3')" data-bweek="Sem 3" class="bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Sem 3</button>
+            <button onclick="setBlockWeek('Sem 4')" data-bweek="Sem 4" class="bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Sem 4</button>
+            <button onclick="setBlockWeek('Desc.')" data-bweek="Desc." class="bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer">Desc.</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 2: GENERADOR DE RUTINA SEMANAL + RECOMENDACIÓN DE ESTRUCTURA ÓPTIMA -->
+      <div class="ftm-card p-4 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Arquitectura de Mesociclo</span>
+          <h2 class="text-base font-extrabold">GENERADOR DE RUTINA SEMANAL</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Días de entrenamiento / semana</label>
+            <select id="gen-days" onchange="onGenDaysChange()" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="2">2 días / semana</option>
+              <option value="3">3 días / semana</option>
+              <option value="4" selected>4 días / semana</option>
+              <option value="5">5 días / semana</option>
+              <option value="6">6 días / semana</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Estructura de entrenamiento</label>
+            <select id="gen-split" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="torso_pierna" selected>Torso / Pierna</option>
+              <option value="torso_pierna_fb">Torso + Pierna + Full Body</option>
+              <option value="full_body">Full Body</option>
+              <option value="ppl">Tirón / Empuje / Pierna (PPL)</option>
+              <option value="functrainning">Functrainning Funcional semanal</option>
+            </select>
+          </div>
+
+          <!-- Caja de recomendación automática según días seleccionados -->
+          <div id="optimal-split-recommendation" class="sm:col-span-2 p-3 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="background: var(--bg-elevated); border-color: var(--border-strong);">
+            <div class="space-y-0.5 text-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0abab5]">💡 Estructura Óptima Recomendada</span>
+              <p id="optimal-split-text" class="font-semibold" style="color: var(--text-primary);"></p>
+            </div>
+            <button type="button" onclick="applyRecommendedSplit()" class="shrink-0 px-3 py-2 rounded-xl bg-[#0abab5]/20 hover:bg-[#0abab5]/30 text-[#0abab5] border border-[#0abab5]/40 font-extrabold text-xs transition cursor-pointer">
+              Aplicar recomendada
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Objetivo principal</label>
+            <select id="gen-goal" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="hipertrofia" selected>Hipertrofia y Estética</option>
+              <option value="fuerza">Fuerza Máxima y Rendimiento</option>
+              <option value="recomposicion">Recomposición y Salud Articular</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Nivel de experiencia</label>
+            <select id="gen-level" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="principiante">Principiante (MEV base)</option>
+              <option value="intermedio" selected>Intermedio (MAV óptimo)</option>
+              <option value="avanzado">Avanzado (MAV alto)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Material base</label>
+            <select id="gen-equip" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="gym" selected>Gimnasio completo</option>
+              <option value="db_kb">Solo mancuernas / KB</option>
+              <option value="bodyweight">Solo peso corporal / Viaje</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            <div>
+              <span class="block text-xs font-bold">Día extra Cardio / HIIT</span>
+              <span class="text-[10px]" style="color: var(--text-secondary);">Añade sesión funcional acondicionamiento</span>
+            </div>
+            <input type="checkbox" id="gen-extra-cardio" class="w-5 h-5 accent-[#0abab5] cursor-pointer" />
+          </div>
+        </div>
+
+        <button onclick="generateNewWeeklyPlan()" class="w-full py-3.5 rounded-2xl bg-[#0abab5] hover:bg-[#09a39e] active:scale-[0.99] text-[#061314] font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#0abab5]/25 transition cursor-pointer">
+          ⚡ Generar plan nuevo
+        </button>
+      </div>
+
+      <!-- SECCIÓN 3: ALTA MANUAL DE EJERCICIOS EN BIBLIOTECA (CON EJERCICIO COMPUESTO Y MÚLTIPLES PRINCIPALES 1.0x) -->
+      <div class="ftm-card p-4 space-y-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Biblioteca Personalizada</span>
+          <h2 class="text-base font-extrabold">ALTA MANUAL DE EJERCICIOS</h2>
+          <p class="text-[11px]" style="color: var(--text-secondary);">Crea un ejercicio propio y asígnalo a patrón (incluido Ejercicio Compuesto), material y uno o varios músculos principales (1.0×) y secundarios (0.5×).</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Nombre del ejercicio</label>
+            <input type="text" id="custom-ex-name" placeholder="Ej. Clean & Jerk, Thruster, Press inclinado en multipower..." class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tipo de movimiento / patrón</label>
+            <select id="custom-ex-pattern" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="empuje_h">1. Empuje Horizontal</option>
+              <option value="empuje_v">2. Empuje Vertical</option>
+              <option value="traccion_h">3. Tracción Horizontal</option>
+              <option value="traccion_v">4. Tracción Vertical</option>
+              <option value="rodilla">5. Dominante de Rodilla</option>
+              <option value="cadera">6. Dominante de Cadera</option>
+              <option value="core_acc">7. Accesorios / Aductores / Core</option>
+              <option value="compuesto">8. Ejercicio Compuesto</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Material utilizado</label>
+            <select id="custom-ex-modality" onchange="onCustomModalityChange()" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="Maquina">Máquinas y Poleas</option>
+              <option value="Mancuernas">Mancuernas</option>
+              <option value="Barra">Barra</option>
+              <option value="PesoCorporal">Peso Corporal / KB / Lastre</option>
+              <option value="Core">Bloque Core</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Músculos principales (1.0× serie cada uno · marca uno o varios para compuestos como Clean &amp; Jerk)</label>
+            <div id="custom-ex-primary-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tipo de carga / referencia</label>
+            <select id="custom-ex-loadmode" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <option value="stack">Peso TOTAL en placas (máquina)</option>
+              <option value="dumbbell_pair">Peso POR MANCUERNA (cada lado)</option>
+              <option value="barbell">Peso TOTAL (barra + discos)</option>
+              <option value="plates_per_side">Discos añadidos POR LADO</option>
+              <option value="bodyweight">Peso corporal / lastre añadido</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Series base / Reps sugeridas</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="custom-ex-sets" value="3" min="1" max="8" class="px-3 py-2 rounded-xl text-xs font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+              <input type="text" id="custom-ex-reps" value="10-12" class="px-3 py-2 rounded-xl text-xs font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+            </div>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Músculos secundarios opcionales (0.5× serie)</label>
+            <div id="custom-ex-secondary-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="sm:col-span-2 flex items-end">
+            <button type="button" onclick="saveCustomExercise()" class="w-full py-2.5 px-4 rounded-xl bg-[#0abab5] hover:bg-[#09a39e] text-[#061314] font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+              + Guardar en Biblioteca
+            </button>
+          </div>
+        </div>
+
+        <div id="custom-exercises-list" class="space-y-1.5 pt-1"></div>
+      </div>
+
+      <!-- SECCIÓN 4: COPIA DE SEGURIDAD JSON & ICONO PWA -->
+      <div class="ftm-card p-4 space-y-3">
+        <h2 class="text-sm font-extrabold">Copia de Seguridad & App Móvil</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl text-xs font-bold border hover:border-[#0abab5] transition cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            📤 Exportar JSON
+          </button>
+          <label class="py-2.5 px-3 rounded-xl text-xs font-bold border hover:border-[#0abab5] transition text-center cursor-pointer" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            📥 Importar JSON
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button onclick="downloadPWAIcon()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0abab5]/15 text-[#0abab5] border border-[#0abab5]/35 hover:bg-[#0abab5]/25 transition cursor-pointer">
+            📲 Icono PWA 512px
+          </button>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 5: DESPLEGABLE FUNDAMENTO CIENTÍFICO Y BIBLIOGRAFÍA REAL -->
+      <details class="ftm-card p-4 group">
+        <summary class="flex items-center justify-between cursor-pointer list-none font-extrabold text-sm">
+          <span class="flex items-center gap-2">
+            <span>📚</span>
+            <span>Fundamento Científico y Bibliografía Real</span>
+          </span>
+          <span class="text-[#0abab5] text-xs font-bold group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t space-y-2.5 text-xs leading-relaxed" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+          <p><strong class="text-[#0abab5]">1. Volumen Landmarks (MEV / MAV / MRV):</strong> Israetel, M., Hoffmann, J., & Smith, C. W. (2020). <em>Scientific Principles of Hypertrophy Training</em>. Renaissance Periodization.</p>
+          <p><strong class="text-[#0abab5]">2. Relación Dosis-Respuesta y Series Semanales:</strong> Schoenfeld, B. J., Ogborn, D., & Krieger, J. W. (2017). <em>Dose-response relationship between weekly resistance training volume and increases in muscle mass</em>. Journal of Sports Sciences, 35(11), 1073–1082.</p>
+          <p><strong class="text-[#0abab5]">3. Conteo Fraccionado de Series (Directas vs. Sinergistas):</strong> Pelland, J. C., Remmert, J. F., Robinson, Z. P., Hinson, S. R., & Zourdos, M. C. (2024). <em>The Resistance Training Dose-Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains</em>. Sports Medicine.</p>
+          <p><strong class="text-[#0abab5]">4. Autorregulación mediante RIR (Repetitions in Reserve):</strong> Helms, E. R., Cronin, J., Storey, A., & Zourdos, M. C. (2016). <em>Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training</em>. Strength & Conditioning Journal, 38(4), 42–49.</p>
+          <p><strong class="text-[#0abab5]">5. Tensión Mecánica y Reclutamiento de Unidades Motoras:</strong> Beardsley, C. (2019). <em>Hypertrophy: Muscle fiber growth caused by mechanical tension</em>. Strength and Conditioning Research.</p>
+          <p><strong class="text-[#0abab5]">6. Eficiencia de Superseries Antagonistas:</strong> Robbins, D. W., Young, W. B., Behm, D. G., & Payne, W. R. (2010). <em>Agonist-antagonist paired set resistance training</em>. JSCR, 24(10), 2873–2882; Weakley, J. J. S. et al. (2017). EJAP.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR FIJA DE NAVEGACIÓN -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl px-2 pt-2 pb-[calc(0.55rem+env(safe-area-inset-bottom))]" style="background: rgba(11, 14, 17, 0.90); border-color: var(--border-subtle);" id="bottom-nav">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5">
+      <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition cursor-pointer text-[#0abab5] bg-[#0abab5]/15">
+        <span class="text-base mb-0.5">⚡</span>
+        <span>Hoy</span>
+      </button>
+      <button onclick="switchTab('plan')" data-tab="plan" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-semibold transition cursor-pointer" style="color: var(--text-secondary);">
+        <span class="text-base mb-0.5">📋</span>
+        <span>Plan</span>
+      </button>
+      <button onclick="switchTab('progreso')" data-tab="progreso" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-semibold transition cursor-pointer" style="color: var(--text-secondary);">
+        <span class="text-base mb-0.5">📈</span>
+        <span>Progreso</span>
+      </button>
+      <button onclick="switchTab('ajustes')" data-tab="ajustes" class="nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-semibold transition cursor-pointer" style="color: var(--text-secondary);">
+        <span class="text-base mb-0.5">⚙️</span>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL CATÁLOGO DE EJERCICIOS (COMPLETO + MANUALES) ==================== -->
+  <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl border overflow-hidden" style="background: var(--bg-card-solid); border-color: var(--border-subtle);">
+      <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0abab5]" id="catalog-modal-subtitle">Catálogo Biomecánico Completo FTM</span>
+          <h3 class="text-base font-extrabold" id="catalog-modal-title">Seleccionar Ejercicio</h3>
+        </div>
+        <button onclick="closeCatalogModal()" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold border cursor-pointer" style="border-color: var(--border-subtle);">✕</button>
+      </div>
+
+      <div class="p-3.5 border-b space-y-2.5" style="border-color: var(--border-subtle); background: var(--bg-elevated);">
+        <input type="text" id="catalog-search" oninput="renderCatalogList()" placeholder="Buscar en todo el catálogo (incluidos ejercicios manuales)..." class="w-full px-3.5 py-2.5 rounded-xl text-xs font-medium border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-card-solid); border-color: var(--border-subtle);" />
+        <div class="flex gap-1.5 overflow-x-auto pb-1" id="catalog-pattern-filters"></div>
+        <div class="flex gap-1.5 overflow-x-auto pb-0.5" id="catalog-modality-filters"></div>
+      </div>
+
+      <div id="catalog-list-container" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDICIÓN RÁPIDA EN PLAN ==================== -->
+  <div id="edit-plan-ex-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl border p-5 space-y-4" style="background: var(--bg-card-solid); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0abab5]">Ajuste de Planificación</span>
+          <h3 class="text-base font-extrabold" id="edit-plan-ex-title">Editar Ejercicio</h3>
+        </div>
+        <button onclick="closeEditPlanModal()" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold border cursor-pointer" style="border-color: var(--border-subtle);">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Series</label>
+          <input type="number" id="edit-plan-sets" min="1" max="10" class="w-full px-3 py-2 rounded-xl text-sm font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Repeticiones</label>
+          <input type="text" id="edit-plan-reps" class="w-full px-3 py-2 rounded-xl text-sm font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Peso (kg)</label>
+          <input type="number" step="0.5" id="edit-plan-weight" class="w-full px-3 py-2 rounded-xl text-sm font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">RIR Objetivo</label>
+          <input type="number" min="0" max="5" id="edit-plan-rir" class="w-full px-3 py-2 rounded-xl text-sm font-bold border" style="background: var(--bg-elevated); border-color: var(--border-subtle);" />
+        </div>
+      </div>
+      <button onclick="saveEditPlanModal()" class="w-full py-3 rounded-2xl bg-[#0abab5] text-[#061314] font-extrabold text-xs uppercase tracking-wider cursor-pointer">
+        ✓ Guardar cambios en el Plan
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL RELOJ DUAL (DESCANSO + HIIT / TABATA) ==================== -->
+  <div id="timer-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl border p-5 space-y-4" style="background: var(--bg-card-solid); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#0abab5]">Cronómetro Inteligente</span>
+          <h3 class="text-base font-extrabold">Reloj Dual: Descanso & HIIT</h3>
+        </div>
+        <button onclick="closeDualTimerModal()" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold border cursor-pointer" style="border-color: var(--border-subtle);">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: var(--bg-elevated);">
+        <button onclick="switchTimerMode('rest')" id="btn-tmode-rest" class="py-2 rounded-xl text-xs font-bold transition cursor-pointer tab-pill-active">🏋️ Descanso Series</button>
+        <button onclick="switchTimerMode('hiit')" id="btn-tmode-hiit" class="py-2 rounded-xl text-xs font-bold transition cursor-pointer">🔥 Reloj HIIT / Tabata</button>
+      </div>
+
+      <div id="timer-panel-rest" class="space-y-4 text-center">
+        <div class="py-4 rounded-2xl border" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Recuperación entre series</span>
+          <div id="rest-clock-display" class="text-5xl font-black tracking-tight text-[#0abab5] my-2 tabular-nums">01:30</div>
+          <div class="flex justify-center gap-1.5 px-3">
+            <button onclick="setRestSeconds(60)" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">60s</button>
+            <button onclick="setRestSeconds(90)" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">90s</button>
+            <button onclick="setRestSeconds(120)" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">2:00</button>
+            <button onclick="setRestSeconds(180)" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">3:00</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleRestTimer()" id="btn-rest-start" class="py-3 rounded-2xl bg-[#0abab5] text-[#061314] font-extrabold text-xs uppercase tracking-wider cursor-pointer">▶ Iniciar</button>
+          <button onclick="resetRestTimer()" class="py-3 rounded-2xl border font-bold text-xs uppercase tracking-wider cursor-pointer" style="border-color: var(--border-subtle);">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <div id="timer-panel-hiit" class="hidden space-y-4 text-center">
+        <div class="py-4 rounded-2xl border" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+          <span id="hiit-phase-label" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0abab5]/20 text-[#0abab5]">LISTO · RONDA 1</span>
+          <div id="hiit-clock-display" class="text-5xl font-black tracking-tight text-[#0abab5] my-2 tabular-nums">00:30</div>
+          <div class="grid grid-cols-3 gap-2 px-3 text-left text-[11px]">
+            <div>
+              <label class="block font-semibold" style="color: var(--text-secondary);">Trabajo (s)</label>
+              <input type="number" id="hiit-work-input" value="30" min="5" max="180" onchange="resetHiitTimer()" class="w-full mt-0.5 px-2 py-1 rounded-lg font-bold border" style="background: var(--bg-card-solid); border-color: var(--border-subtle);" />
+            </div>
+            <div>
+              <label class="block font-semibold" style="color: var(--text-secondary);">Descanso (s)</label>
+              <input type="number" id="hiit-rest-input" value="15" min="5" max="180" onchange="resetHiitTimer()" class="w-full mt-0.5 px-2 py-1 rounded-lg font-bold border" style="background: var(--bg-card-solid); border-color: var(--border-subtle);" />
+            </div>
+            <div>
+              <label class="block font-semibold" style="color: var(--text-secondary);">Rondas</label>
+              <input type="number" id="hiit-rounds-input" value="6" min="1" max="20" onchange="resetHiitTimer()" class="w-full mt-0.5 px-2 py-1 rounded-lg font-bold border" style="background: var(--bg-card-solid); border-color: var(--border-subtle);" />
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="toggleHiitTimer()" id="btn-hiit-start" class="py-3 rounded-2xl bg-[#0abab5] text-[#061314] font-extrabold text-xs uppercase tracking-wider cursor-pointer">▶ Iniciar HIIT</button>
+          <button onclick="resetHiitTimer()" class="py-3 rounded-2xl border font-bold text-xs uppercase tracking-wider cursor-pointer" style="border-color: var(--border-subtle);">↺ Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="ftm-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl border border-[#0abab5]/40 bg-[#13181f] text-white opacity-0 pointer-events-none transition-all duration-200"></div>
+
+  <script>
+    /* ============================================================================
+       1. GRUPOS MUSCULARES (MEV / MAV / MRV) Y PATRONES BIOMECÁNICOS
+       ============================================================================ */
+    const MUSCLE_LANDMARKS = {
+      pecho:       { name: 'Pecho',                 mev: 8,  mav: 14, mrv: 20 },
+      espalda:     { name: 'Espalda',               mev: 10, mav: 16, mrv: 22 },
+      hombro:      { name: 'Hombros',               mev: 8,  mav: 14, mrv: 20 },
+      cuadriceps:  { name: 'Cuádriceps',            mev: 8,  mav: 14, mrv: 20 },
+      isquios_glu: { name: 'Isquios / Glúteo',      mev: 8,  mav: 14, mrv: 20 },
+      aductores:   { name: 'Aductores / Abductores',mev: 4,  mav: 8,  mrv: 14 },
+      biceps:      { name: 'Bíceps',                mev: 6,  mav: 12, mrv: 18 },
+      triceps:     { name: 'Tríceps',               mev: 6,  mav: 12, mrv: 18 },
+      core:        { name: 'Core',                  mev: 4,  mav: 10, mrv: 16 }
+    };
+
+    const PATTERNS = [
+      { id: 'all', label: 'Todos (8)' },
+      { id: 'empuje_h', label: '1. Empuje Horizontal' },
+      { id: 'empuje_v', label: '2. Empuje Vertical' },
+      { id: 'traccion_h', label: '3. Tracción Horizontal' },
+      { id: 'traccion_v', label: '4. Tracción Vertical' },
+      { id: 'rodilla', label: '5. Dom. Rodilla' },
+      { id: 'cadera', label: '6. Dom. Cadera' },
+      { id: 'core_acc', label: '7. Accesorios / Aduct. / Core' },
+      { id: 'compuesto', label: '8. Ejercicio Compuesto' }
+    ];
+
+    const MODALITIES = [
+      { id: 'all', label: 'Todo equipamiento' },
+      { id: 'Maquina', label: 'Máquinas y Poleas' },
+      { id: 'Mancuernas', label: 'Mancuernas' },
+      { id: 'Barra', label: 'Barra' },
+      { id: 'PesoCorporal', label: 'Peso Corporal / KB' },
+      { id: 'Core', label: 'Bloque Core' }
+    ];
+
+    const EQUIPMENT_OPTIONS = [
+      { id: 'gym', label: 'Gimnasio completo' },
+      { id: 'db', label: 'Solo mancuernas' },
+      { id: 'bw_kb', label: 'Solo peso corporal / KB' }
+    ];
+
+    const INJURY_ZONES = [
+      { id: 'lumbar', label: 'Lumbar' },
+      { id: 'hombro', label: 'Hombro' },
+      { id: 'rodilla', label: 'Rodilla' },
+      { id: 'codo', label: 'Codo / Muñeca' },
+      { id: 'cadera', label: 'Cadera / Aductor' }
+    ];
+
+    const LOAD_MODE_LABELS = {
+      dumbbell_pair: 'Peso POR MANCUERNA (cada lado)',
+      barbell: 'Peso TOTAL (barra + discos)',
+      stack: 'Peso TOTAL en placas (máquina)',
+      plates_per_side: 'Discos añadidos POR LADO',
+      single_weight: 'Peso TOTAL de mancuerna / KB',
+      bodyweight: 'Peso corporal / lastre añadido'
+    };
+
+    const BASE_EXERCISE_CATALOG = [
+      // 1. EMPUJE HORIZONTAL
+      {
+        id: 'press_plano_db', name: 'Press plano con mancuernas', pattern: 'empuje_h', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '8-12', defaultWeight: 24, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.35, triceps: 0.35 },
+        risks: ['hombro'], safeAlt: 'press_plano_maq', travelTags: ['gym', 'db']
+      },
+      {
+        id: 'press_plano_maq', name: 'Press de pecho plano en máquina', pattern: 'empuje_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 55, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.35, triceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'press_inc_maq', name: 'Press de pecho inclinado en máquina', pattern: 'empuje_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 50, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.6, triceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'press_conv_maq', name: 'Press de pecho convergente en máquina', pattern: 'empuje_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 50, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.35, triceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'press_banca_barra', name: 'Press de banca plano con barra', pattern: 'empuje_h', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 4, defaultReps: '6-8', defaultWeight: 70, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.35, triceps: 0.35 },
+        risks: ['hombro', 'codo'], safeAlt: 'press_conv_maq', travelTags: ['gym']
+      },
+      {
+        id: 'press_inc_db', name: 'Press superior / inclinado con mancuernas', pattern: 'empuje_h', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '8-10', defaultWeight: 22, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.6, triceps: 0.35 },
+        risks: ['hombro'], safeAlt: 'press_inc_maq', travelTags: ['gym', 'db']
+      },
+      {
+        id: 'cruce_poleas', name: 'Cruce de poleas / Contractor pectoral', pattern: 'empuje_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 25, defaultRir: 1,
+        muscles: { pecho: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'flexiones_bw', name: 'Flexiones controladas en suelo', pattern: 'empuje_h', modality: 'PesoCorporal',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 0, defaultRir: 2,
+        muscles: { pecho: 1.0, hombro: 0.35, triceps: 0.35, core: 0.35 },
+        risks: ['codo'], safeAlt: 'press_plano_maq', travelTags: ['gym', 'db', 'bw_kb']
+      },
+
+      // 2. EMPUJE VERTICAL
+      {
+        id: 'press_mil_db_sentado', name: 'Press militar con mancuernas sentado', pattern: 'empuje_v', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '8-12', defaultWeight: 16, defaultRir: 2,
+        muscles: { hombro: 1.0, triceps: 0.35 },
+        risks: ['hombro'], safeAlt: 'press_hombro_maq', travelTags: ['gym', 'db']
+      },
+      {
+        id: 'press_hombro_maq', name: 'Press de hombro sentado en máquina con apoyo', pattern: 'empuje_v', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 40, defaultRir: 2,
+        muscles: { hombro: 1.0, triceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'press_mil_barra', name: 'Press militar de pie con barra', pattern: 'empuje_v', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 3, defaultReps: '6-8', defaultWeight: 45, defaultRir: 2,
+        muscles: { hombro: 1.0, triceps: 0.35, core: 0.35 },
+        risks: ['lumbar', 'hombro'], safeAlt: 'press_hombro_maq', travelTags: ['gym']
+      },
+      {
+        id: 'elev_lat_polea', name: 'Elevaciones laterales en polea / máquina', pattern: 'empuje_v', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 15, defaultRir: 1,
+        muscles: { hombro: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'elev_lat_db', name: 'Elevaciones laterales con mancuernas', pattern: 'empuje_v', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 10, defaultRir: 1,
+        muscles: { hombro: 1.0 },
+        risks: [], safeFor: ['lumbar', 'rodilla', 'cadera'], travelTags: ['gym', 'db']
+      },
+
+      // 3. TRACCIÓN HORIZONTAL
+      {
+        id: 'remo_maq_pecho', name: 'Remo en máquina con apoyo pectoral', pattern: 'traccion_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 55, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35, hombro: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'remo_polea_baja', name: 'Remo sentado en polea baja (agarre neutro)', pattern: 'traccion_h', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 50, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'remo_barra', name: 'Remo inclinado con barra libre', pattern: 'traccion_h', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 4, defaultReps: '8-10', defaultWeight: 65, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35, core: 0.35 },
+        risks: ['lumbar'], safeAlt: 'remo_maq_pecho', travelTags: ['gym']
+      },
+      {
+        id: 'remo_db_banco', name: 'Remo unilateral con mancuerna en banco', pattern: 'traccion_h', modality: 'Mancuernas',
+        loadMode: 'single_weight', loadNote: LOAD_MODE_LABELS.single_weight,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 24, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db', 'bw_kb']
+      },
+
+      // 4. TRACCIÓN VERTICAL
+      {
+        id: 'jalon_pecho_maq', name: 'Jalón al pecho abierto en máquina (dominada en máquina)', pattern: 'traccion_v', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 55, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'dominadas_libres', name: 'Dominadas estrictas peso corporal', pattern: 'traccion_v', modality: 'PesoCorporal',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '6-10', defaultWeight: 0, defaultRir: 2,
+        muscles: { espalda: 1.0, biceps: 0.35 },
+        risks: ['hombro', 'codo'], safeAlt: 'jalon_pecho_maq', travelTags: ['gym', 'bw_kb']
+      },
+      {
+        id: 'pullover_polea', name: 'Pull-over en polea alta con cuerda', pattern: 'traccion_v', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 25, defaultRir: 1,
+        muscles: { espalda: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+
+      // 5. DOMINANTE DE RODILLA
+      {
+        id: 'prensa_inclinada', name: 'Prensa inclinada 45° con respaldo lumbar', pattern: 'rodilla', modality: 'Maquina',
+        loadMode: 'plates_per_side', loadNote: LOAD_MODE_LABELS.plates_per_side,
+        defaultSets: 4, defaultReps: '10-12', defaultWeight: 70, defaultRir: 2,
+        muscles: { cuadriceps: 1.0, isquios_glu: 0.35 },
+        risks: ['rodilla'], safeAlt: 'ext_cuadriceps', travelTags: ['gym']
+      },
+      {
+        id: 'ext_cuadriceps', name: 'Extensión de cuádriceps en máquina sentada', pattern: 'rodilla', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 45, defaultRir: 1,
+        muscles: { cuadriceps: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'walking_lunges', name: 'Walking lunges (Zancadas caminando)', pattern: 'rodilla', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '10-12/pierna', defaultWeight: 14, defaultRir: 2,
+        muscles: { cuadriceps: 1.0, isquios_glu: 0.6 },
+        risks: ['rodilla', 'cadera'], safeAlt: 'ext_cuadriceps', travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'sentadilla_barra', name: 'Sentadilla trasera con barra libre', pattern: 'rodilla', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 4, defaultReps: '6-8', defaultWeight: 85, defaultRir: 2,
+        muscles: { cuadriceps: 1.0, isquios_glu: 0.6, core: 0.35 },
+        risks: ['lumbar', 'rodilla', 'cadera'], safeAlt: 'prensa_inclinada', travelTags: ['gym']
+      },
+      {
+        id: 'goblet_squat', name: 'Sentadilla Goblet con mancuerna / KB', pattern: 'rodilla', modality: 'PesoCorporal',
+        loadMode: 'single_weight', loadNote: LOAD_MODE_LABELS.single_weight,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 16, defaultRir: 2,
+        muscles: { cuadriceps: 1.0, isquios_glu: 0.35, core: 0.35 },
+        risks: ['rodilla'], safeAlt: 'ext_cuadriceps', travelTags: ['gym', 'db', 'bw_kb']
+      },
+
+      // 6. DOMINANTE DE CADERA
+      {
+        id: 'hip_thrust_barra', name: 'Hip thrust con barra', pattern: 'cadera', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 4, defaultReps: '8-12', defaultWeight: 90, defaultRir: 2,
+        muscles: { isquios_glu: 1.0 },
+        risks: ['cadera'], safeAlt: 'curl_femoral', travelTags: ['gym']
+      },
+      {
+        id: 'curl_femoral', name: 'Curl femoral sentado / tumbado en máquina', pattern: 'cadera', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 40, defaultRir: 1,
+        muscles: { isquios_glu: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'peso_muerto_rumano', name: 'Peso muerto rumano con barra / mancuernas', pattern: 'cadera', modality: 'Barra',
+        loadMode: 'barbell', loadNote: LOAD_MODE_LABELS.barbell,
+        defaultSets: 3, defaultReps: '8-10', defaultWeight: 80, defaultRir: 2,
+        muscles: { isquios_glu: 1.0, core: 0.35 },
+        risks: ['lumbar', 'cadera'], safeAlt: 'curl_femoral', travelTags: ['gym', 'db']
+      },
+      {
+        id: 'kb_swing', name: 'Kettlebell Swing explosivo de cadera', pattern: 'cadera', modality: 'PesoCorporal',
+        loadMode: 'single_weight', loadNote: 'Peso de la Kettlebell',
+        defaultSets: 3, defaultReps: '15-20', defaultWeight: 16, defaultRir: 2,
+        muscles: { isquios_glu: 1.0, core: 0.35 },
+        risks: ['lumbar'], safeAlt: 'curl_femoral', travelTags: ['gym', 'bw_kb', 'db']
+      },
+
+      // 7. ACCESORIOS / ADUCTORES / BRAZOS / CORE
+      {
+        id: 'maq_apertura_aductor', name: 'Máquina de apertura de aductor (Abductor)', pattern: 'core_acc', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 45, defaultRir: 1,
+        muscles: { aductores: 1.0, isquios_glu: 0.35 },
+        risks: ['cadera'], safeAlt: 'curl_femoral', travelTags: ['gym']
+      },
+      {
+        id: 'maq_contractor_aductor', name: 'Máquina contractor de aductor (Aducción)', pattern: 'core_acc', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 40, defaultRir: 1,
+        muscles: { aductores: 1.0 },
+        risks: ['cadera'], safeAlt: 'curl_femoral', travelTags: ['gym']
+      },
+      {
+        id: 'curl_biceps_polea', name: 'Curl de bíceps en polea baja / máquina', pattern: 'core_acc', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 25, defaultRir: 1,
+        muscles: { biceps: 1.0 },
+        risks: ['codo'], safeAlt: 'curl_martillo_db', travelTags: ['gym']
+      },
+      {
+        id: 'curl_martillo_db', name: 'Curl martillo alterno con mancuernas', pattern: 'core_acc', modality: 'Mancuernas',
+        loadMode: 'dumbbell_pair', loadNote: LOAD_MODE_LABELS.dumbbell_pair,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 12, defaultRir: 1,
+        muscles: { biceps: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db']
+      },
+      {
+        id: 'ext_triceps_polea', name: 'Extensión de tríceps en polea alta con cuerda', pattern: 'core_acc', modality: 'Maquina',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 25, defaultRir: 1,
+        muscles: { triceps: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'ab_roller', name: 'Ab roller (Rueda abdominal controlada)', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '10-12', defaultWeight: 0, defaultRir: 2,
+        muscles: { core: 1.0 },
+        risks: ['lumbar', 'hombro'], safeAlt: 'dead_bug', travelTags: ['gym', 'bw_kb']
+      },
+      {
+        id: 'mountain_climbers', name: 'Mountain climbers', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '30 seg', defaultWeight: 0, defaultRir: 2,
+        muscles: { core: 1.0 },
+        risks: ['codo', 'hombro'], safeAlt: 'dead_bug', travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'encogimientos_iso', name: 'Encogimientos isométricos (Hollow / Crunch pausa)', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '12-15', defaultWeight: 0, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'press_pallof', name: 'Press Pallof anti-rotación en polea / banda', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'stack', loadNote: LOAD_MODE_LABELS.stack,
+        defaultSets: 3, defaultReps: '12/lado', defaultWeight: 15, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym']
+      },
+      {
+        id: 'encogimientos_colgado', name: 'Encogimientos de rodilla colgado', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '10-14', defaultWeight: 0, defaultRir: 2,
+        muscles: { core: 1.0 },
+        risks: ['hombro', 'codo'], safeAlt: 'encogimientos_iso', travelTags: ['gym']
+      },
+      {
+        id: 'plancha_rkc', name: 'Plancha RKC (Máxima contracción)', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '25 seg', defaultWeight: 0, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'plancha_lateral', name: 'Plancha lateral', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '25s/lado', defaultWeight: 0, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: ['hombro'], safeAlt: 'bird_dog', travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'dead_bug', name: 'Dead bug (Bicho muerto)', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '10/lado', defaultWeight: 0, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'bird_dog', name: 'Bird-dog isométrico (McGill Big 3)', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'bodyweight', loadNote: LOAD_MODE_LABELS.bodyweight,
+        defaultSets: 3, defaultReps: '8/lado', defaultWeight: 0, defaultRir: 1,
+        muscles: { core: 1.0 },
+        risks: [], safeFor: ['lumbar', 'hombro', 'rodilla', 'codo', 'cadera'], travelTags: ['gym', 'db', 'bw_kb']
+      },
+      {
+        id: 'paseo_granjero', name: 'Paseo del granjero unilateral', pattern: 'core_acc', modality: 'Core',
+        loadMode: 'single_weight', loadNote: LOAD_MODE_LABELS.single_weight,
+        defaultSets: 3, defaultReps: '30m/lado', defaultWeight: 20, defaultRir: 2,
+        muscles: { core: 1.0, espalda: 0.35 },
+        risks: ['lumbar', 'codo'], safeAlt: 'press_pallof', travelTags: ['gym', 'db', 'bw_kb']
+      }
+    ];
+
+    const FINISHER_CATALOG = [
+      { id: 'fin_kb_swing', name: 'Kettlebell Swing continuo', type: 'Peso Libre / KB', repsOrTime: '15 reps', muscles: { isquios_glu: 0.5, core: 0.35 } },
+      { id: 'fin_mountain', name: 'Mountain climbers ritmo vivo', type: 'Core / HIIT', repsOrTime: '30 seg', muscles: { core: 0.6 } },
+      { id: 'fin_ab_roller', name: 'Ab roller controlado', type: 'Core', repsOrTime: '10 reps', muscles: { core: 0.7 } },
+      { id: 'fin_pallof', name: 'Press Pallof en polea', type: 'Core', repsOrTime: '12/lado', muscles: { core: 0.7 } },
+      { id: 'fin_dead_bug', name: 'Dead bug anti-extensión', type: 'Core', repsOrTime: '10/lado', muscles: { core: 0.6 } },
+      { id: 'fin_plancha_rkc', name: 'Plancha RKC máxima tensión', type: 'Core', repsOrTime: '25 seg', muscles: { core: 0.6 } },
+      { id: 'fin_granjero', name: 'Paseo del granjero unilateral', type: 'Core / Carga', repsOrTime: '25m/lado', muscles: { core: 0.6 } },
+      { id: 'fin_remo_erg', name: 'Remo ergómetro / SkiErg sprints', type: 'Cardio / HIIT', repsOrTime: '30 seg', muscles: { espalda: 0.35 } },
+      { id: 'fin_bike_sprint', name: 'Assault Bike / Bici estática HIIT', type: 'Cardio / HIIT', repsOrTime: '30 seg', muscles: { cuadriceps: 0.35 } },
+      { id: 'fin_brazos_ss', name: 'Biserie rápida Curl + Extensión polea', type: 'Accesorios Brazos', repsOrTime: '12+12', muscles: { biceps: 0.5, triceps: 0.5 } }
+    ];
+
+    const ANTAGONIST_MAP = {
+      empuje_h: 'traccion_h',
+      traccion_h: 'empuje_h',
+      empuje_v: 'traccion_v',
+      traccion_v: 'empuje_v',
+      rodilla: 'cadera',
+      cadera: 'rodilla',
+      core_acc: 'core_acc',
+      compuesto: 'core_acc'
+    };
+
+    const PATTERN_SHORT_NAMES = {
+      empuje_h: 'Empuje Horizontal',
+      traccion_h: 'Tracción Horizontal',
+      empuje_v: 'Empuje Vertical',
+      traccion_v: 'Tracción Vertical',
+      rodilla: 'Dom. Rodilla',
+      cadera: 'Dom. Cadera',
+      core_acc: 'Accesorios / Core',
+      compuesto: 'Ejercicio Compuesto'
+    };
+
+    const SPLIT_RECOMMENDATIONS = {
+      2: { split: 'full_body', label: 'Full Body (2 días)', reason: 'Con 2 días semanales, Full Body maximiza la frecuencia de cada grupo muscular (2×/semana) para alcanzar el MEV sin sesiones excesivas.' },
+      3: { split: 'torso_pierna_fb', label: 'Torso + Pierna + Full Body (o Full Body)', reason: 'Con 3 días semanales, Torso + Pierna + Full Body (o Full Body) equilibra frecuencia y recuperación óptima para estímulo global.' },
+      4: { split: 'torso_pierna', label: 'Torso / Pierna (4 días)', reason: 'Con 4 días semanales, Torso / Pierna es la estructura más eficiente para repartir volumen, calidad de esfuerzo y recuperación.' },
+      5: { split: 'ppl', label: 'Tirón / Empuje / Pierna (PPL) o Torso/Pierna + Especialización', reason: 'Con 5 días semanales, PPL o una distribución de 5 días permite modular con precisión el volumen por patrón y evitar fatiga acumulada.' },
+      6: { split: 'ppl', label: 'Tirón / Empuje / Pierna (PPL) de alta frecuencia', reason: 'Con 6 días semanales, PPL permite distribuir el volumen en sesiones más cortas y frescas, vigilando la recuperación del SNC y MRV.' }
+    };
+
+    /* ============================================================================
+       2. ESTADO GLOBAL Y PERSISTENCIA
+       ============================================================================ */
+    const STORAGE_KEY = 'ftm_v28_garcitech_state';
+
+    function getFullCatalog() {
+      return [...BASE_EXERCISE_CATALOG, ...(state.customExercises || [])];
+    }
+
+    function getCatalogItem(catalogId) {
+      const full = getFullCatalog();
+      return full.find(e => e.id === catalogId) || full[0];
+    }
+
+    function buildSetLogs(setsCount, defaultReps, defaultWeight, existingLogs = []) {
+      const count = Math.max(1, Number(setsCount) || 3);
+      const repsNum = parseInt(String(defaultReps).match(/\d+/)?.[0] || '10', 10);
+      const logs = [];
+      for (let i = 0; i < count; i++) {
+        if (existingLogs[i]) {
+          logs.push({ ...existingLogs[i] });
+        } else {
+          logs.push({
+            repsDone: repsNum,
+            weightUsed: Number(defaultWeight) || 0,
+            completed: false
+          });
+        }
+      }
+      return logs;
+    }
+
+    function createExerciseInstance(catalogId, overrides = {}) {
+      const base = getCatalogItem(catalogId);
+      const sets = overrides.sets ?? base.defaultSets;
+      const reps = overrides.reps ?? base.defaultReps;
+      const weight = overrides.weight ?? base.defaultWeight;
+      return {
+        uid: 'ex_' + Math.random().toString(36).slice(2, 9),
+        catalogId: base.id,
+        sets,
+        reps,
+        weight,
+        rir: overrides.rir ?? base.defaultRir,
+        notes: overrides.notes ?? '',
+        baseSets: sets,
+        baseRir: overrides.rir ?? base.defaultRir,
+        setLogs: buildSetLogs(sets, reps, weight, overrides.setLogs || [])
+      };
+    }
+
+    function buildDefaultPlan(split = 'torso_pierna', daysCount = 4, goal = 'hipertrofia', level = 'intermedio', equip = 'gym', extraCardio = false) {
+      const setMult = level === 'avanzado' ? 1 : 0;
+      const repPreset = goal === 'fuerza' ? '5-6' : (goal === 'recomposicion' ? '12-15' : null);
+
+      const makeItem = (id) => {
+        const base = getCatalogItem(id);
+        let chosenId = id;
+        if (equip === 'bodyweight') {
+          const bwAlt = getFullCatalog().find(e => e.pattern === base.pattern && e.travelTags && e.travelTags.includes('bw_kb'));
+          if (bwAlt) chosenId = bwAlt.id;
+        } else if (equip === 'db_kb') {
+          const dbAlt = getFullCatalog().find(e => e.pattern === base.pattern && e.travelTags && (e.travelTags.includes('db') || e.travelTags.includes('bw_kb')));
+          if (dbAlt) chosenId = dbAlt.id;
+        }
+        const finalBase = getCatalogItem(chosenId);
+        return createExerciseInstance(finalBase.id, {
+          sets: Math.max(2, finalBase.defaultSets + setMult),
+          reps: repPreset || finalBase.defaultReps
+        });
+      };
+
+      let templates = [];
+      if (split === 'torso_pierna') {
+        templates = [
+          {
+            name: 'Torso A (Empuje / Tracción)',
+            exercises: [
+              makeItem('press_inc_db'),
+              makeItem('remo_maq_pecho'),
+              makeItem('press_mil_db_sentado'),
+              makeItem('jalon_pecho_maq'),
+              makeItem('ext_triceps_polea'),
+              makeItem('press_pallof')
+            ],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[1], FINISHER_CATALOG[3]] }
+          },
+          {
+            name: 'Pierna A (Rodilla / Cadera)',
+            exercises: [
+              makeItem('prensa_inclinada'),
+              makeItem('curl_femoral'),
+              makeItem('walking_lunges'),
+              makeItem('maq_apertura_aductor'),
+              makeItem('ab_roller')
+            ],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[0], FINISHER_CATALOG[4]] }
+          },
+          {
+            name: 'Torso B (Fuerza & Densidad)',
+            exercises: [
+              makeItem('press_plano_db'),
+              makeItem('remo_polea_baja'),
+              makeItem('elev_lat_polea'),
+              makeItem('cruce_poleas'),
+              makeItem('curl_biceps_polea'),
+              makeItem('plancha_rkc')
+            ],
+            finisher: { rounds: 3, format: '40s trabajo / 20s desc', items: [FINISHER_CATALOG[6], FINISHER_CATALOG[7]] }
+          },
+          {
+            name: 'Pierna B (Glúteo / Aductor / Post.)',
+            exercises: [
+              makeItem('hip_thrust_barra'),
+              makeItem('ext_cuadriceps'),
+              makeItem('peso_muerto_rumano'),
+              makeItem('maq_contractor_aductor'),
+              makeItem('dead_bug')
+            ],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[8], FINISHER_CATALOG[5]] }
+          }
+        ];
+      } else if (split === 'torso_pierna_fb') {
+        templates = [
+          {
+            name: 'Torso Completo',
+            exercises: [makeItem('press_inc_db'), makeItem('remo_maq_pecho'), makeItem('press_mil_db_sentado'), makeItem('jalon_pecho_maq'), makeItem('press_pallof')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[1], FINISHER_CATALOG[9]] }
+          },
+          {
+            name: 'Pierna Completa',
+            exercises: [makeItem('prensa_inclinada'), makeItem('curl_femoral'), makeItem('hip_thrust_barra'), makeItem('maq_apertura_aductor'), makeItem('ab_roller')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[0], FINISHER_CATALOG[4]] }
+          },
+          {
+            name: 'Full Body Atlético',
+            exercises: [makeItem('press_plano_db'), makeItem('remo_polea_baja'), makeItem('walking_lunges'), makeItem('elev_lat_db'), makeItem('paseo_granjero')],
+            finisher: { rounds: 3, format: '40s trabajo / 20s desc', items: [FINISHER_CATALOG[7], FINISHER_CATALOG[5]] }
+          }
+        ];
+      } else if (split === 'full_body') {
+        templates = [
+          {
+            name: 'Full Body A',
+            exercises: [makeItem('prensa_inclinada'), makeItem('press_plano_db'), makeItem('remo_maq_pecho'), makeItem('elev_lat_polea'), makeItem('dead_bug')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[0], FINISHER_CATALOG[1]] }
+          },
+          {
+            name: 'Full Body B',
+            exercises: [makeItem('hip_thrust_barra'), makeItem('press_mil_db_sentado'), makeItem('jalon_pecho_maq'), makeItem('ext_cuadriceps'), makeItem('press_pallof')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[7], FINISHER_CATALOG[5]] }
+          },
+          {
+            name: 'Full Body C',
+            exercises: [makeItem('walking_lunges'), makeItem('press_inc_db'), makeItem('remo_polea_baja'), makeItem('maq_contractor_aductor'), makeItem('plancha_rkc')],
+            finisher: { rounds: 3, format: '40s trabajo / 20s desc', items: [FINISHER_CATALOG[8], FINISHER_CATALOG[9]] }
+          }
+        ];
+      } else if (split === 'ppl') {
+        templates = [
+          {
+            name: 'Empuje (Pecho / Hombro / Tríceps)',
+            exercises: [makeItem('press_plano_db'), makeItem('press_inc_maq'), makeItem('press_mil_db_sentado'), makeItem('elev_lat_polea'), makeItem('ext_triceps_polea')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[1], FINISHER_CATALOG[5]] }
+          },
+          {
+            name: 'Tirón (Espalda / Bíceps / Core)',
+            exercises: [makeItem('jalon_pecho_maq'), makeItem('remo_maq_pecho'), makeItem('remo_polea_baja'), makeItem('curl_biceps_polea'), makeItem('press_pallof')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[7], FINISHER_CATALOG[4]] }
+          },
+          {
+            name: 'Pierna (Cuádriceps / Isquios / Aduct.)',
+            exercises: [makeItem('prensa_inclinada'), makeItem('hip_thrust_barra'), makeItem('walking_lunges'), makeItem('maq_apertura_aductor'), makeItem('ab_roller')],
+            finisher: { rounds: 3, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[0], FINISHER_CATALOG[6]] }
+          }
+        ];
+      } else {
+        templates = [
+          {
+            name: 'Functrainning · Fuerza & Estabilidad',
+            exercises: [makeItem('prensa_inclinada'), makeItem('press_inc_db'), makeItem('remo_maq_pecho'), makeItem('paseo_granjero'), makeItem('dead_bug')],
+            finisher: { rounds: 4, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[0], FINISHER_CATALOG[1]] }
+          },
+          {
+            name: 'Functrainning · Tracción & Cadena Post.',
+            exercises: [makeItem('hip_thrust_barra'), makeItem('jalon_pecho_maq'), makeItem('press_mil_db_sentado'), makeItem('curl_femoral'), makeItem('press_pallof')],
+            finisher: { rounds: 4, format: '40s trabajo / 20s desc', items: [FINISHER_CATALOG[7], FINISHER_CATALOG[5]] }
+          },
+          {
+            name: 'Functrainning · Unilateral & Core',
+            exercises: [makeItem('walking_lunges'), makeItem('press_plano_db'), makeItem('remo_db_banco'), makeItem('maq_apertura_aductor'), makeItem('ab_roller')],
+            finisher: { rounds: 4, format: '30s trabajo / 15s desc', items: [FINISHER_CATALOG[8], FINISHER_CATALOG[9]] }
+          }
+        ];
+      }
+
+      const sessions = [];
+      for (let i = 0; i < daysCount; i++) {
+        const tpl = templates[i % templates.length];
+        const dayNumLabel = `Día ${i + 1}`;
+        const clonedExercises = tpl.exercises.map(ex => createExerciseInstance(ex.catalogId, {
+          sets: ex.sets,
+          reps: ex.reps,
+          weight: ex.weight,
+          rir: ex.rir
+        }));
+        sessions.push({
+          id: 'sess_' + (i + 1),
+          name: daysCount > templates.length && i >= templates.length ? `${tpl.name} (${i + 1})` : tpl.name,
+          dayLabel: dayNumLabel,
+          exercises: clonedExercises,
+          finisher: JSON.parse(JSON.stringify(tpl.finisher)),
+          supersetPairs: null
+        });
+      }
+
+      if (extraCardio) {
+        const extraIdx = sessions.length + 1;
+        sessions.push({
+          id: 'sess_cardio_extra',
+          name: 'Cardio & HIIT Funcional Extra',
+          dayLabel: `Día ${extraIdx}`,
+          exercises: [
+            makeItem('kb_swing'),
+            makeItem('walking_lunges'),
+            makeItem('mountain_climbers'),
+            makeItem('paseo_granjero')
+          ],
+          finisher: { rounds: 5, format: '40s trabajo / 20s desc', items: [FINISHER_CATALOG[7], FINISHER_CATALOG[8], FINISHER_CATALOG[1]] },
+          supersetPairs: null
+        });
+      }
+
+      return sessions;
+    }
+
+    let state = {
+      activeTab: 'hoy',
+      activeDayIndex: 0,
+      focusMode: 'fuerza',
+      shortTime: false,
+      energy: 'normal',
+      equipment: ['gym'],
+      injuries: {},
+      supersetsActive: false,
+      mobilityDoneToday: false,
+      customExercises: [],
+      settings: {
+        fontScale: 1,
+        theme: 'dark',
+        mobilityEnabled: true,
+        blockWeek: 'Sem 1',
+        genDays: 4,
+        genSplit: 'torso_pierna',
+        genGoal: 'hipertrofia',
+        genLevel: 'intermedio',
+        genEquip: 'gym',
+        genExtraCardio: false
+      },
+      sessions: [],
+      completedSessionsMap: {}
+    };
+
+    function getDefaultState() {
+      const sessions = buildDefaultPlan('torso_pierna', 4, 'hipertrofia', 'intermedio', 'gym', false);
+      return {
+        activeTab: 'hoy',
+        activeDayIndex: 0,
+        focusMode: 'fuerza',
+        shortTime: false,
+        energy: 'normal',
+        equipment: ['gym'],
+        injuries: {},
+        supersetsActive: false,
+        mobilityDoneToday: false,
+        customExercises: [],
+        settings: {
+          fontScale: 1,
+          theme: 'dark',
+          mobilityEnabled: true,
+          blockWeek: 'Sem 1',
+          genDays: 4,
+          genSplit: 'torso_pierna',
+          genGoal: 'hipertrofia',
+          genLevel: 'intermedio',
+          genEquip: 'gym',
+          genExtraCardio: false
+        },
+        sessions,
+        completedSessionsMap: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ftm_v27_garcitech_state');
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        const merged = {
+          ...def,
+          ...parsed,
+          customExercises: Array.isArray(parsed.customExercises) ? parsed.customExercises : [],
+          settings: { ...def.settings, ...(parsed.settings || {}) }
+        };
+        if (Array.isArray(merged.sessions)) {
+          merged.sessions.forEach((s, idx) => {
+            s.dayLabel = `Día ${idx + 1}`;
+            (s.exercises || []).forEach(ex => {
+              const cat = ([...BASE_EXERCISE_CATALOG, ...merged.customExercises]).find(c => c.id === ex.catalogId) || BASE_EXERCISE_CATALOG[0];
+              ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs || []);
+              if (!cat) return;
+            });
+          });
+        }
+        return merged;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* ============================================================================
+       3. SPLASH SCREEN & ICONO PWA 512x512 (F PLATA + T TURQUESA + M PLATA)
+       ============================================================================ */
+    let splashInterval = null;
+
+    function initSplash() {
+      const bar = document.getElementById('splash-progress-bar');
+      let pct = 0;
+      clearInterval(splashInterval);
+      splashInterval = setInterval(() => {
+        pct += 4;
+        if (bar) bar.style.width = Math.min(100, pct) + '%';
+        if (pct >= 100) {
+          clearInterval(splashInterval);
+          setTimeout(closeSplash, 260);
+        }
+      }, 95);
+    }
+
+    function closeSplash() {
+      clearInterval(splashInterval);
+      const splash = document.getElementById('splash-screen');
+      if (splash) splash.classList.add('splash-hidden');
+    }
+
+    function openSplash() {
+      const splash = document.getElementById('splash-screen');
+      const bar = document.getElementById('splash-progress-bar');
+      if (bar) bar.style.width = '0%';
+      if (splash) {
+        splash.classList.remove('splash-hidden');
+        initSplash();
+      }
+    }
+
+    function generatePWAIconDataURL() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0b0e11';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Escudo hexagonal
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.beginPath();
+      const pts = [[0, -215], [186, -108], [186, 108], [0, 215], [-186, 108], [-186, -108]];
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fillStyle = '#13181f';
+      ctx.fill();
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.stroke();
+
+      // Letras F y M en plata, T en azul/turquesa
+      ctx.font = '900 132px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('F', -105, 10);
+      ctx.fillText('M', 108, 10);
+
+      ctx.fillStyle = '#14b8a6';
+      ctx.font = '900 156px Inter, sans-serif';
+      ctx.fillText('T', 0, -4);
+      ctx.restore();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPWAManifestAndIcon() {
+      try {
+        const iconUrl = generatePWAIconDataURL();
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconUrl;
+        document.head.appendChild(appleLink);
+
+        const favLink = document.createElement('link');
+        favLink.rel = 'icon';
+        favLink.type = 'image/png';
+        favLink.href = iconUrl;
+        document.head.appendChild(favLink);
+
+        const manifest = {
+          name: 'FTM — Functional Training Method',
+          short_name: 'FTM',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0b0e11',
+          theme_color: '#0abab5',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manLink = document.createElement('link');
+        manLink.rel = 'manifest';
+        manLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manLink);
+      } catch (e) {}
+    }
+
+    function downloadPWAIcon() {
+      const url = generatePWAIconDataURL();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ftm-icon-512.png';
+      a.click();
+      showToast('📲 Icono FTM 512x512 descargado');
+    }
+
+    /* ============================================================================
+       4. MOTOR BIOMECÁNICO: ESCALA DOLOR 1-10, CARGA (0-100) Y VOLUMEN FRACCIONADO
+       ============================================================================ */
+    function getInjuryZoneLabel(zoneId) {
+      const z = INJURY_ZONES.find(item => item.id === zoneId);
+      return z ? z.label : zoneId;
+    }
+
+    function evaluateInjuryImpact(catalogItem) {
+      const activeZones = Object.keys(state.injuries);
+      if (activeZones.length === 0) return { level: 0, action: 'none', zone: null };
+
+      let maxSeverity = 0;
+      let worstZone = null;
+
+      activeZones.forEach(zone => {
+        const sev = Number(state.injuries[zone]) || 0;
+        if (sev > 0 && catalogItem.risks && catalogItem.risks.includes(zone)) {
+          if (sev > maxSeverity) {
+            maxSeverity = sev;
+            worstZone = zone;
+          }
+        }
+      });
+
+      if (maxSeverity === 0) return { level: 0, action: 'none', zone: null };
+      if (maxSeverity <= 3) return { level: maxSeverity, action: 'mild_autoreg', zone: worstZone };
+      return { level: maxSeverity, action: 'substitute', zone: worstZone };
+    }
+
+    function findSafeSubstitute(catalogItem) {
+      const full = getFullCatalog();
+      const activeZones = Object.keys(state.injuries).filter(z => state.injuries[z] >= 4);
+
+      if (catalogItem.safeAlt) {
+        const candidate = getCatalogItem(catalogItem.safeAlt);
+        const stillRisky = candidate.risks && candidate.risks.some(r => activeZones.includes(r));
+        if (!stillRisky) return candidate;
+      }
+
+      const samePatternSafe = full.filter(e =>
+        e.pattern === catalogItem.pattern &&
+        (!e.risks || !e.risks.some(r => activeZones.includes(r)))
+      );
+
+      if (samePatternSafe.length > 0) {
+        return samePatternSafe.find(e => e.modality === 'Maquina') || samePatternSafe[0];
+      }
+
+      return full.find(e => e.id === 'press_pallof') || catalogItem;
+    }
+
+    function applyInjurySubstitutionsToSession(session) {
+      const highZones = Object.keys(state.injuries).filter(z => state.injuries[z] >= 4);
+      if (highZones.length === 0) return;
+
+      let changed = false;
+      session.exercises.forEach(ex => {
+        const cat = getCatalogItem(ex.catalogId);
+        const impact = evaluateInjuryImpact(cat);
+        if (impact.action === 'substitute') {
+          const safeCat = findSafeSubstitute(cat);
+          if (safeCat.id !== cat.id) {
+            ex.substitutedFrom = cat.name;
+            ex.substitutedReason = `${getInjuryZoneLabel(impact.zone)} (${impact.level}/10)`;
+            ex.catalogId = safeCat.id;
+            ex.weight = safeCat.defaultWeight;
+            ex.reps = safeCat.defaultReps;
+            ex.setLogs = buildSetLogs(ex.sets, safeCat.defaultReps, safeCat.defaultWeight, []);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        if (state.completedSessionsMap[state.activeDayIndex]) {
+          state.completedSessionsMap[state.activeDayIndex].snapshot = JSON.parse(JSON.stringify(session));
+        }
+        saveState();
+      }
+    }
+
+    function getExerciseTonnage(ex) {
+      const cat = getCatalogItem(ex.catalogId);
+      const logs = ex.setLogs && ex.setLogs.length ? ex.setLogs : [];
+      if (logs.length > 0) {
+        return logs.reduce((sum, l) => {
+          const reps = Number(l.repsDone) || 0;
+          const w = Number(l.weightUsed) || 0;
+          const mult = cat.loadMode === 'dumbbell_pair' ? 2 : 1;
+          return sum + reps * w * mult;
+        }, 0);
+      }
+      const repsNum = parseInt(String(ex.reps).match(/\d+/)?.[0] || '10', 10);
+      const w = Number(ex.weight) || 0;
+      const effectiveLoad = cat.loadMode === 'dumbbell_pair' ? w * 2 : w;
+      return ex.sets * repsNum * effectiveLoad;
+    }
+
+    function calculateSessionLoadPoints(session) {
+      if (!session) return 0;
+      let rawScore = 0;
+
+      session.exercises.forEach(ex => {
+        const rirFactor = ex.rir <= 0 ? 1.25 : ex.rir === 1 ? 1.12 : ex.rir === 2 ? 1.0 : 0.88;
+        rawScore += ex.sets * 3.1 * rirFactor;
+      });
+
+      if (session.finisher && session.finisher.items) {
+        rawScore += (session.finisher.rounds || 3) * session.finisher.items.length * 1.6;
+      }
+
+      if (state.focusMode === 'hibrida') rawScore += 6;
+      if (state.focusMode === 'cardio') rawScore = Math.max(38, rawScore * 0.78);
+      if (state.shortTime) rawScore *= 0.82;
+      if (state.energy === 'baja') rawScore *= 0.9;
+      if (state.energy === 'alta') rawScore *= 1.06;
+
+      return Math.min(100, Math.max(0, Math.round(rawScore)));
+    }
+
+    function getLoadZoneMeta(pts) {
+      if (pts < 65) {
+        return {
+          label: `${pts} pts · Óptimo`,
+          badgeClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
+          msg: 'Estímulo productivo y recuperación óptima garantizada.'
+        };
+      }
+      if (pts <= 82) {
+        return {
+          label: `${pts} pts · Riesgo mod.`,
+          badgeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+          msg: 'Fatiga moderada-alta. Vigila la técnica y respeta los descansos.'
+        };
+      }
+      return {
+        label: `${pts} pts · Sobrecarga`,
+        badgeClass: 'bg-rose-500/15 text-rose-400 border border-rose-500/30',
+        msg: 'Alerta de sobrecarga sistémica: se sugiere subir RIR o recortar series.'
+      };
+    }
+
+    function regulateSessionToTargetLoad(session, targetPts) {
+      const currentPts = calculateSessionLoadPoints(session);
+      if (Math.abs(currentPts - targetPts) <= 2) return;
+
+      if (targetPts < currentPts) {
+        let guard = 0;
+        while (calculateSessionLoadPoints(session) > targetPts && guard < 30) {
+          guard++;
+          const lowRirEx = session.exercises.find(e => e.rir < 3);
+          if (lowRirEx) { lowRirEx.rir += 1; continue; }
+          const highSetEx = [...session.exercises].sort((a, b) => b.sets - a.sets)[0];
+          if (highSetEx && highSetEx.sets > 2) {
+            highSetEx.sets -= 1;
+            highSetEx.setLogs = buildSetLogs(highSetEx.sets, highSetEx.reps, highSetEx.weight, highSetEx.setLogs);
+            continue;
+          }
+          break;
+        }
+      } else {
+        let guard = 0;
+        while (calculateSessionLoadPoints(session) < targetPts && guard < 30) {
+          guard++;
+          const highRirEx = session.exercises.find(e => e.rir > 1);
+          if (highRirEx) { highRirEx.rir -= 1; continue; }
+          const lowSetEx = [...session.exercises].sort((a, b) => a.sets - a.sets)[0];
+          if (lowSetEx && lowSetEx.sets < 5) {
+            lowSetEx.sets += 1;
+            lowSetEx.setLogs = buildSetLogs(lowSetEx.sets, lowSetEx.reps, lowSetEx.weight, lowSetEx.setLogs);
+            continue;
+          }
+          break;
+        }
+      }
+    }
+
+    function calculateMuscleVolumeFromSessions(sessionsList) {
+      const totals = {};
+      Object.keys(MUSCLE_LANDMARKS).forEach(m => totals[m] = 0);
+
+      (sessionsList || []).forEach(sess => {
+        if (!sess) return;
+        (sess.exercises || []).forEach(ex => {
+          const cat = getCatalogItem(ex.catalogId);
+          Object.entries(cat.muscles || {}).forEach(([muscleKey, coeff]) => {
+            if (totals[muscleKey] !== undefined) {
+              totals[muscleKey] += Number(ex.sets || 0) * Number(coeff || 0);
+            }
+          });
+        });
+        if (sess.finisher && sess.finisher.items) {
+          const rounds = sess.finisher.rounds || 3;
+          sess.finisher.items.forEach(fItem => {
+            Object.entries(fItem.muscles || {}).forEach(([muscleKey, coeff]) => {
+              if (totals[muscleKey] !== undefined) {
+                totals[muscleKey] += rounds * 0.5 * Number(coeff || 0);
+              }
+            });
+          });
+        }
+      });
+
+      Object.keys(totals).forEach(m => {
+        totals[m] = Math.round(totals[m] * 10) / 10;
+      });
+      return totals;
+    }
+
+    /* ============================================================================
+       5. AGRUPACIÓN Y EDICIÓN DE SUPERSERIES ANTAGONISTAS
+       ============================================================================ */
+    function getSessionSupersetPairs(session) {
+      const validUids = new Set(session.exercises.map(e => e.uid));
+
+      if (Array.isArray(session.supersetPairs)) {
+        const used = new Set();
+        const cleanedPairs = [];
+        session.supersetPairs.forEach(pair => {
+          const validPair = pair.filter(uid => validUids.has(uid) && !used.has(uid));
+          if (validPair.length === 2) {
+            cleanedPairs.push(validPair);
+            used.add(validPair[0]);
+            used.add(validPair[1]);
+          }
+        });
+
+        const leftovers = session.exercises.filter(e => !used.has(e.uid));
+        for (let i = 0; i < leftovers.length; i += 2) {
+          if (leftovers[i + 1]) {
+            cleanedPairs.push([leftovers[i].uid, leftovers[i + 1].uid]);
+          } else {
+            cleanedPairs.push([leftovers[i].uid]);
+          }
+        }
+        session.supersetPairs = cleanedPairs;
+        return cleanedPairs;
+      }
+
+      const unmatched = [...session.exercises];
+      const pairs = [];
+
+      while (unmatched.length > 0) {
+        const first = unmatched.shift();
+        const firstCat = getCatalogItem(first.catalogId);
+        const targetAntagonistPattern = ANTAGONIST_MAP[firstCat.pattern];
+
+        let partnerIdx = unmatched.findIndex(cand => getCatalogItem(cand.catalogId).pattern === targetAntagonistPattern);
+        if (partnerIdx === -1 && unmatched.length > 0) {
+          partnerIdx = unmatched.findIndex(cand => getCatalogItem(cand.catalogId).pattern !== firstCat.pattern);
+        }
+        if (partnerIdx === -1 && unmatched.length > 0) partnerIdx = 0;
+
+        if (partnerIdx !== -1) {
+          const [partner] = unmatched.splice(partnerIdx, 1);
+          pairs.push([first.uid, partner.uid]);
+        } else {
+          pairs.push([first.uid]);
+        }
+      }
+
+      session.supersetPairs = pairs;
+      return pairs;
+    }
+
+    function changeSupersetPartner(pairIndex, slotIndex, newTargetUid) {
+      const session = state.sessions[state.activeDayIndex];
+      const pairs = getSessionSupersetPairs(session);
+      const currentPair = pairs[pairIndex];
+      if (!currentPair || !newTargetUid) return;
+
+      const oldUid = currentPair[slotIndex];
+      if (oldUid === newTargetUid) return;
+
+      let foundPairIdx = -1;
+      let foundSlotIdx = -1;
+      pairs.forEach((p, pIdx) => {
+        p.forEach((u, sIdx) => {
+          if (u === newTargetUid) {
+            foundPairIdx = pIdx;
+            foundSlotIdx = sIdx;
+          }
+        });
+      });
+
+      currentPair[slotIndex] = newTargetUid;
+      if (foundPairIdx !== -1 && foundSlotIdx !== -1 && oldUid) {
+        pairs[foundPairIdx][foundSlotIdx] = oldUid;
+      }
+
+      session.supersetPairs = pairs;
+      saveState();
+      renderAll();
+      showToast('🔗 Pareja de superserie actualizada');
+    }
+
+    /* ============================================================================
+       6. RENDERIZADO PESTAÑA "HOY" (CON REGISTRO POR SERIE Y FEEDBACK TRAS SESIÓN)
+       ============================================================================ */
+    function renderTodayView() {
+      const session = state.sessions[state.activeDayIndex] || state.sessions[0];
+      if (!session) return;
+      session.dayLabel = `Día ${state.activeDayIndex + 1}`;
+
+      applyInjurySubstitutionsToSession(session);
+
+      const sel = document.getElementById('today-session-select');
+      sel.innerHTML = state.sessions.map((s, idx) =>
+        `<option value="${idx}" ${idx === state.activeDayIndex ? 'selected' : ''}>Día ${idx + 1} · ${s.name}</option>`
+      ).join('');
+
+      const btnShort = document.getElementById('btn-short-time');
+      btnShort.className = `px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+        state.shortTime ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-md shadow-amber-400/25' : ''
+      }`;
+      if (!state.shortTime) {
+        btnShort.style.background = 'var(--bg-elevated)';
+        btnShort.style.borderColor = 'var(--border-subtle)';
+      }
+
+      const btnSS = document.getElementById('btn-superset-toggle');
+      btnSS.className = `px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+        state.supersetsActive ? 'tab-pill-active border-[#0abab5]' : ''
+      }`;
+      if (!state.supersetsActive) {
+        btnSS.style.background = 'var(--bg-elevated)';
+        btnSS.style.borderColor = 'var(--border-subtle)';
+      }
+      document.getElementById('superset-mode-hint').classList.toggle('hidden', !state.supersetsActive);
+
+      document.querySelectorAll('.focus-btn').forEach(btn => {
+        const active = btn.dataset.focus === state.focusMode;
+        btn.className = `focus-btn py-2 px-2 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'tab-pill-active' : ''}`;
+      });
+
+      document.querySelectorAll('.energy-btn').forEach(btn => {
+        const active = btn.dataset.energy === state.energy;
+        btn.className = `energy-btn py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'tab-pill-active' : ''}`;
+      });
+
+      const eqContainer = document.getElementById('equipment-chips');
+      eqContainer.innerHTML = EQUIPMENT_OPTIONS.map(eq => {
+        const active = state.equipment.includes(eq.id);
+        return `
+          <button onclick="toggleEquipment('${eq.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+            active ? 'bg-[#0abab5]/20 text-[#0abab5] border-[#0abab5]/50' : 'opacity-75 hover:opacity-100'
+          }" style="${!active ? 'background: var(--bg-elevated); border-color: var(--border-subtle);' : ''}">
+            ${active ? '✓ ' : ''}${eq.label}
+          </button>
+        `;
+      }).join('');
+
+      renderInjuriesPanel();
+
+      const pts = calculateSessionLoadPoints(session);
+      const meta = getLoadZoneMeta(pts);
+      document.getElementById('today-load-slider').value = pts;
+      const badge = document.getElementById('today-load-badge');
+      badge.textContent = meta.label;
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${meta.badgeClass}`;
+
+      const totalTonnage = session.exercises.reduce((acc, ex) => acc + getExerciseTonnage(ex), 0);
+      document.getElementById('today-load-feedback').innerHTML = `
+        <span>${meta.msg}</span>
+        <span class="font-bold text-[#0abab5] shrink-0">${totalTonnage.toLocaleString('es-ES')} kg vol.</span>
+      `;
+
+      renderMevRelocator();
+
+      const mobCard = document.getElementById('daily-mobility-card');
+      mobCard.classList.toggle('hidden', !state.settings.mobilityEnabled);
+      const btnMob = document.getElementById('btn-mobility-done');
+      if (state.mobilityDoneToday) {
+        btnMob.textContent = '✓ Completada';
+        btnMob.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0 cursor-pointer';
+      } else {
+        btnMob.textContent = 'Marcar';
+        btnMob.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 cursor-pointer';
+        btnMob.style.borderColor = 'var(--border-subtle)';
+        btnMob.style.background = 'var(--bg-elevated)';
+      }
+
+      renderTodayExercises(session);
+      renderFinisherBlock(session);
+
+      const isLogged = !!state.completedSessionsMap[state.activeDayIndex];
+      const btnComp = document.getElementById('btn-complete-session');
+      const statusTxt = document.getElementById('session-log-status');
+      const fbBox = document.getElementById('session-post-feedback');
+
+      if (isLogged) {
+        btnComp.textContent = '✓ Sesión Guardada en Progreso';
+        btnComp.className = 'w-full sm:w-auto px-5 py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg transition cursor-pointer';
+        statusTxt.textContent = 'Registrada en Progreso semanal. Pulsa si deseas desmarcarla.';
+
+        const totalPlannedSets = session.exercises.reduce((a, e) => a + (Number(e.sets) || 0), 0);
+        const completedSetsCount = session.exercises.reduce((a, e) => a + ((e.setLogs || []).filter(l => l.completed).length), 0);
+        const avgRir = session.exercises.length
+          ? (session.exercises.reduce((a, e) => a + (Number(e.rir) || 0), 0) / session.exercises.length).toFixed(1)
+          : '2.0';
+        const adherencePct = totalPlannedSets > 0 ? Math.min(100, Math.round(((completedSetsCount || totalPlannedSets) / totalPlannedSets) * 100)) : 100;
+
+        fbBox.classList.remove('hidden');
+        fbBox.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-[#0abab5]">📊 Feedback de Sesión Completada (${session.dayLabel})</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-extrabold">${adherencePct}% cumplimiento</span>
+          </div>
+          <p style="color: var(--text-primary);">
+            <strong>Volumen y carga:</strong> ${totalPlannedSets} series planificadas (${completedSetsCount} marcadas serie a serie) · <strong>${totalTonnage.toLocaleString('es-ES')} kg</strong> levantados · RIR medio: <strong>${avgRir}</strong>.
+          </p>
+          <p style="color: var(--text-secondary);">
+            <strong>Balance:</strong> ${pts < 65 ? 'Carga equilibrada con buen margen de recuperación para la siguiente sesión.' : pts <= 82 ? 'Estímulo exigente: prioriza sueño y aporte proteico/glucogénico.' : 'Sesión de alta fatiga: vigila sensaciones articulares en las próximas 24–48 h.'}
+          </p>
+        `;
+      } else {
+        btnComp.textContent = '✓ Completar y Guardar Sesión';
+        btnComp.className = 'w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#0abab5] hover:bg-[#09a39e] text-[#061314] font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#0abab5]/25 transition cursor-pointer';
+        statusTxt.textContent = 'Registra la sesión en el historial y rellena las barras semanales de Progreso.';
+        fbBox.classList.add('hidden');
+        fbBox.innerHTML = '';
+      }
+    }
+
+    function renderInjuriesPanel() {
+      const zoneChips = document.getElementById('injury-zone-chips');
+      const activePanel = document.getElementById('active-injuries-panel');
+      const clearBtn = document.getElementById('btn-clear-injuries');
+      const activeZones = Object.keys(state.injuries);
+
+      clearBtn.classList.toggle('hidden', activeZones.length === 0);
+
+      zoneChips.innerHTML = INJURY_ZONES.map(z => {
+        const isActive = state.injuries[z.id] !== undefined;
+        const sev = state.injuries[z.id] || 0;
+        return `
+          <button onclick="toggleInjuryZone('${z.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            isActive
+              ? (sev >= 4 ? 'bg-rose-500/20 text-rose-400 border-rose-500/45' : 'bg-amber-500/20 text-amber-400 border-amber-500/45')
+              : 'opacity-80 hover:opacity-100'
+          }" style="${!isActive ? 'background: var(--bg-elevated); border-color: var(--border-subtle);' : ''}">
+            ${isActive ? `⚠️ ${z.label} (${sev}/10)` : `+ ${z.label}`}
+          </button>
+        `;
+      }).join('');
+
+      if (activeZones.length === 0) {
+        activePanel.innerHTML = '';
+        return;
+      }
+
+      activePanel.innerHTML = activeZones.map(zId => {
+        const sev = Number(state.injuries[zId]) || 2;
+        const zoneName = getInjuryZoneLabel(zId);
+        let tierLabel = 'Molestia leve (1–3/10)';
+        let tierBadge = 'bg-amber-500/20 text-amber-400 border-amber-500/35';
+        let protocolDesc = 'Autorregulación suave: se mantienen los ejercicios con control excéntrico y +1 RIR.';
+
+        if (sev >= 4 && sev <= 6) {
+          tierLabel = 'Molestia moderada (4–6/10)';
+          tierBadge = 'bg-orange-500/20 text-orange-400 border-orange-500/35';
+          protocolDesc = 'Sustitución automática: ejercicios comprometidos reemplazados por variantes seguras en máquina con apoyo / sin carga axial.';
+        } else if (sev >= 7) {
+          tierLabel = 'Dolor alto (7–10/10)';
+          tierBadge = 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+          protocolDesc = 'Protección articular máxima: sustitución inmediata por alternativas seguras sin estrés articular en la zona.';
+        }
+
+        return `
+          <div class="p-3 rounded-2xl border space-y-2.5" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold">${zoneName}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${tierBadge}">${tierLabel}</span>
+              </div>
+              <button onclick="removeInjuryZone('${zId}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-400 cursor-pointer">Quitar ✕</button>
+            </div>
+
+            <div class="grid grid-cols-10 gap-1">
+              ${[1,2,3,4,5,6,7,8,9,10].map(n => {
+                const selected = sev === n;
+                const colorCls = n <= 3
+                  ? (selected ? 'bg-amber-400 text-slate-950 font-black' : 'bg-amber-500/10 text-amber-400')
+                  : n <= 6
+                  ? (selected ? 'bg-orange-500 text-white font-black' : 'bg-orange-500/10 text-orange-400')
+                  : (selected ? 'bg-rose-500 text-white font-black' : 'bg-rose-500/10 text-rose-400');
+                return `
+                  <button onclick="setInjurySeverity('${zId}', ${n})" class="py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${colorCls}">
+                    ${n}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">${protocolDesc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMevRelocator() {
+      const vol = calculateMuscleVolumeFromSessions(state.sessions);
+      const belowMev = Object.entries(MUSCLE_LANDMARKS).filter(([k, lm]) => vol[k] < lm.mev);
+      const banner = document.getElementById('mev-relocator-banner');
+
+      if (belowMev.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const [firstKey, firstLm] = belowMev[0];
+      const deficit = Math.max(1, Math.ceil(firstLm.mev - vol[firstKey]));
+      document.getElementById('mev-relocator-text').innerHTML = `
+        <strong>${firstLm.name}</strong> está en <strong>${vol[firstKey]} series</strong> (MEV: ${firstLm.mev}). Faltan ~${deficit} series para asegurar estímulo mínimo efectivo.
+      `;
+    }
+
+    function renderTodayExercises(session) {
+      const container = document.getElementById('today-exercises-container');
+
+      if (!session.exercises || session.exercises.length === 0) {
+        container.innerHTML = `
+          <div class="ftm-card p-6 text-center space-y-2">
+            <p class="text-sm font-bold">No hay ejercicios en esta sesión</p>
+            <p class="text-xs" style="color: var(--text-secondary);">Añade movimientos desde el catálogo biomecánico.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.supersetsActive) {
+        container.innerHTML = session.exercises.map((ex, idx) =>
+          renderExerciseCardHTML(ex, idx, 'today', null)
+        ).join('');
+        return;
+      }
+
+      const pairs = getSessionSupersetPairs(session);
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      container.innerHTML = pairs.map((pair, pIdx) => {
+        const letter = letters[pIdx] || (pIdx + 1);
+        const ex1 = session.exercises.find(e => e.uid === pair[0]);
+        const ex2 = pair[1] ? session.exercises.find(e => e.uid === pair[1]) : null;
+        if (!ex1) return '';
+
+        const cat1 = getCatalogItem(ex1.catalogId);
+        const cat2 = ex2 ? getCatalogItem(ex2.catalogId) : null;
+        const pName1 = PATTERN_SHORT_NAMES[cat1.pattern] || 'Patrón 1';
+        const pName2 = cat2 ? (PATTERN_SHORT_NAMES[cat2.pattern] || 'Patrón 2') : 'Individual';
+
+        const partnerSelectOptions = session.exercises
+          .filter(candidate => candidate.uid !== ex1.uid)
+          .map(candidate => {
+            const cCat = getCatalogItem(candidate.catalogId);
+            return `<option value="${candidate.uid}" ${ex2 && candidate.uid === ex2.uid ? 'selected' : ''}>${cCat.name}</option>`;
+          }).join('');
+
+        return `
+          <div class="ftm-card superset-group-box p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-strong);">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-xl bg-[#0abab5] text-[#061314] font-black text-xs tracking-wide">
+                  Superserie ${pIdx + 1} [${letter}1 + ${letter}2]
+                </span>
+                <span class="text-xs font-extrabold text-[#0abab5]">
+                  ${pName1} / ${pName2}
+                </span>
+              </div>
+
+              ${session.exercises.length > 2 ? `
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <span style="color: var(--text-secondary);">Pareja ${letter}2:</span>
+                  <select onchange="changeSupersetPartner(${pIdx}, 1, this.value)" class="px-2 py-1 rounded-lg font-bold border max-w-[175px] truncate focus:outline-none focus:border-[#0abab5] cursor-pointer" style="background: var(--bg-card-solid); border-color: var(--border-subtle);">
+                    ${partnerSelectOptions}
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="space-y-2.5">
+              ${renderExerciseCardHTML(ex1, session.exercises.indexOf(ex1), 'today', `${letter}1`)}
+              ${ex2 ? renderExerciseCardHTML(ex2, session.exercises.indexOf(ex2), 'today', `${letter}2`) : `
+                <div class="p-3 rounded-xl border border-dashed text-center text-xs" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                  Ejercicio impar sin pareja · <button onclick="openCatalogModal('today', null)" class="text-[#0abab5] font-bold underline cursor-pointer">Añadir antagonista ${letter}2</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderExerciseCardHTML(ex, idx, context, supersetSlotLabel) {
+      const cat = getCatalogItem(ex.catalogId);
+      const impact = evaluateInjuryImpact(cat);
+      const effectiveRir = impact.action === 'mild_autoreg' ? Math.min(4, ex.rir + 1) : ex.rir;
+      const tonnage = getExerciseTonnage(ex);
+      const loadExplanation = LOAD_MODE_LABELS[cat.loadMode] || cat.loadNote || 'Peso de trabajo';
+
+      ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs || []);
+
+      return `
+        <div class="${supersetSlotLabel ? 'ftm-card-elevated' : 'ftm-card'} p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${supersetSlotLabel ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-[#0abab5]/20 text-[#0abab5] border border-[#0abab5]/40">${supersetSlotLabel}</span>` : ''}
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md" style="background: var(--bg-primary); color: var(--text-secondary);">
+                  ${PATTERN_SHORT_NAMES[cat.pattern] || 'Patrón'} · ${cat.modality}
+                </span>
+                ${ex.substitutedFrom ? `
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    🛡️ Adaptado (${ex.substitutedReason})
+                  </span>
+                ` : ''}
+                ${impact.action === 'mild_autoreg' ? `
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    ⚠️ Control leve ${impact.level}/10 (+1 RIR)
+                  </span>
+                ` : ''}
+              </div>
+              <h3 class="text-sm font-extrabold leading-snug">${cat.name}</h3>
+              ${ex.substitutedFrom ? `<p class="text-[10px]" style="color: var(--text-muted);">Sustituye a: ${ex.substitutedFrom}</p>` : ''}
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openCatalogModal('${context}', ${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border hover:border-[#0abab5] transition cursor-pointer" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+                🔄 Cambiar${supersetSlotLabel ? ' ' + supersetSlotLabel : ''}
+              </button>
+              <button onclick="removeExercise('${context}', ${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border hover:border-rose-400 hover:text-rose-400 transition cursor-pointer" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+                Quitar
+              </button>
+            </div>
+          </div>
+
+          <!-- Parámetros generales del ejercicio -->
+          <div class="grid grid-cols-4 gap-2 pt-0.5">
+            <div class="p-2 rounded-xl border" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+              <label class="block text-[10px] font-bold uppercase" style="color: var(--text-secondary);">Series</label>
+              <input type="number" min="1" max="10" value="${ex.sets}" onchange="updateExerciseField('${context}', ${idx}, 'sets', this.value)" class="w-full bg-transparent font-extrabold text-sm text-[#0abab5] focus:outline-none mt-0.5" />
+            </div>
+
+            <div class="p-2 rounded-xl border" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+              <label class="block text-[10px] font-bold uppercase" style="color: var(--text-secondary);">Reps (Sug: ${cat.defaultReps})</label>
+              <input type="text" value="${ex.reps}" onchange="updateExerciseField('${context}', ${idx}, 'reps', this.value)" class="w-full bg-transparent font-extrabold text-sm focus:outline-none mt-0.5" />
+            </div>
+
+            <div class="p-2 rounded-xl border" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+              <label class="block text-[10px] font-bold uppercase" style="color: var(--text-secondary);">Peso base</label>
+              <input type="number" step="0.5" min="0" value="${ex.weight}" onchange="updateExerciseField('${context}', ${idx}, 'weight', this.value)" class="w-full bg-transparent font-extrabold text-sm focus:outline-none mt-0.5" />
+            </div>
+
+            <div class="p-2 rounded-xl border" style="background: var(--bg-primary); border-color: var(--border-subtle);">
+              <label class="block text-[10px] font-bold uppercase" style="color: var(--text-secondary);">RIR</label>
+              <input type="number" min="0" max="5" value="${effectiveRir}" onchange="updateExerciseField('${context}', ${idx}, 'rir', this.value)" class="w-full bg-transparent font-extrabold text-sm text-amber-400 focus:outline-none mt-0.5" />
+            </div>
+          </div>
+
+          <!-- Aclaración explícita de qué representa la carga según el material -->
+          <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex flex-wrap items-center justify-between gap-1" style="background: var(--bg-primary); color: var(--tiffany);">
+            <span>⚖️ Referencia de carga: ${loadExplanation}</span>
+            <span class="font-bold">${tonnage > 0 ? `${tonnage.toLocaleString('es-ES')} kg vol.` : 'Peso corporal / sin carga'}</span>
+          </div>
+
+          <!-- Registro serie por serie: repeticiones realizadas y peso utilizado -->
+          <div class="space-y-1.5 pt-0.5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Registro por serie (Reps realizadas · Peso utilizado)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${ex.setLogs.map((log, sIdx) => `
+                <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs ${log.completed ? 'border-[#0abab5]/50 bg-[#0abab5]/10' : ''}" style="${!log.completed ? 'background: var(--bg-primary); border-color: var(--border-subtle);' : ''}">
+                  <button type="button" onclick="toggleSetLogDone('${context}', ${idx}, ${sIdx})" class="font-extrabold text-[11px] ${log.completed ? 'text-[#0abab5]' : ''}" style="${!log.completed ? 'color: var(--text-secondary);' : ''}">
+                    ${log.completed ? '✓' : '○'} S${sIdx + 1}
+                  </button>
+                  <div class="flex items-center gap-1">
+                    <input type="number" min="0" max="100" value="${log.repsDone}" onchange="updateSetLog('${context}', ${idx}, ${sIdx}, 'repsDone', this.value)" class="w-12 px-1.5 py-0.5 rounded bg-black/20 font-bold text-center focus:outline-none" title="Repeticiones realizadas" />
+                    <span class="text-[10px]" style="color: var(--text-muted);">reps</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <input type="number" step="0.5" min="0" value="${log.weightUsed}" onchange="updateSetLog('${context}', ${idx}, ${sIdx}, 'weightUsed', this.value)" class="w-16 px-1.5 py-0.5 rounded bg-black/20 font-bold text-center text-[#0abab5] focus:outline-none" title="Peso utilizado" />
+                    <span class="text-[10px]" style="color: var(--text-muted);">kg</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <input type="text" value="${ex.notes || ''}" onchange="updateExerciseField('${context}', ${idx}, 'notes', this.value)" placeholder="Notas / sensaciones del ejercicio..." class="w-full px-2.5 py-1.5 rounded-lg text-[11px] border focus:outline-none focus:border-[#0abab5]" style="background: var(--bg-primary); border-color: var(--border-subtle);" />
+        </div>
+      `;
+    }
+
+    function renderFinisherBlock(session) {
+      const f = session.finisher || { rounds: 3, format: '30s trabajo / 15s desc', items: [] };
+      document.getElementById('finisher-rounds-val').textContent = f.rounds;
+      document.getElementById('finisher-format-select').value = f.format;
+
+      const container = document.getElementById('finisher-items-container');
+      if (!f.items || f.items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center py-2" style="color: var(--text-secondary);">Sin ejercicios en el finisher. Pulsa «✨ Sugerir Finisher Óptimo según Volumen» o «+ Añadir».</p>`;
+        return;
+      }
+
+      container.innerHTML = f.items.map((item, idx) => `
+        <div class="ftm-card-elevated p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-[#0abab5]">${item.type}</span>
+            <h4 class="text-xs font-extrabold">${item.name}</h4>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${item.repsOrTime}" onchange="updateFinisherItemReps(${idx}, this.value)" class="w-20 px-2 py-1 rounded-lg text-xs font-bold text-center border" style="background: var(--bg-primary); border-color: var(--border-subtle);" />
+            <button onclick="openFinisherCatalogModal(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer" style="border-color: var(--border-subtle);" title="Cambiar por cualquiera del catálogo">🔄</button>
+            <button onclick="removeFinisherItem(${idx})" class="w-7 h-7 rounded-lg text-xs font-bold border hover:text-rose-400 flex items-center justify-center cursor-pointer" style="border-color: var(--border-subtle);">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================================================================
+       7. RENDERIZADO PESTAÑA "PLAN" Y PESTAÑA "PROGRESO"
+       ============================================================================ */
+    function renderVolumeHorizontalBarsHTML(volMap, mode = 'plan') {
+      return Object.entries(MUSCLE_LANDMARKS).map(([key, lm]) => {
+        const val = volMap[key] || 0;
+        const pct = Math.min(100, Math.round((val / lm.mrv) * 100));
+        const mevPos = Math.round((lm.mev / lm.mrv) * 100);
+
+        let barColor = 'bg-[#0abab5]';
+        let statusText = 'Óptimo (MEV–MAV)';
+        let statusClass = 'text-emerald-400';
+
+        if (val < lm.mev) {
+          barColor = 'bg-amber-400';
+          statusText = 'Insuficiente (< MEV)';
+          statusClass = 'text-amber-400';
+        } else if (val > lm.mrv) {
+          barColor = 'bg-rose-500';
+          statusText = 'Sobreentrenado (> MRV)';
+          statusClass = 'text-rose-400';
+        }
+
+        return `
+          <div class="ftm-card-elevated p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">${lm.name}</span>
+              <span class="font-extrabold">${val} <span class="text-[10px] font-bold ${statusClass}">· ${statusText}</span></span>
+            </div>
+            <div class="relative w-full h-2.5 rounded-full overflow-hidden bg-slate-800/65">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-white/75" style="left: ${mevPos}%;" title="MEV ${lm.mev}"></div>
+            </div>
+            <div class="flex justify-between text-[9px] font-semibold" style="color: var(--text-muted);">
+              <span>0</span>
+              <span>MEV ${lm.mev}</span>
+              <span>MAV ${lm.mav}</span>
+              <span>MRV ${lm.mrv}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlanView() {
+      const plannedVol = calculateMuscleVolumeFromSessions(state.sessions);
+      const totalEffective = Object.values(plannedVol).reduce((a, b) => a + b, 0);
+      document.getElementById('plan-total-sets-badge').textContent = `${totalEffective.toFixed(1)} series ef.`;
+
+      document.getElementById('plan-weekly-volume-bars').innerHTML = renderVolumeHorizontalBarsHTML(plannedVol, 'plan');
+
+      const listContainer = document.getElementById('plan-sessions-list');
+      listContainer.innerHTML = state.sessions.map((sess, sIdx) => {
+        const pts = calculateSessionLoadPoints(sess);
+        const meta = getLoadZoneMeta(pts);
+
+        return `
+          <div class="ftm-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#0abab5]">Día ${sIdx + 1} · Sesión ${sIdx + 1}</span>
+                <h3 class="text-sm font-extrabold">${sess.name}</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${meta.badgeClass}">${meta.label}</span>
+                <button onclick="openCatalogModal('plan_${sIdx}', null)" class="px-2.5 py-1.5 rounded-xl bg-[#0abab5]/15 text-[#0abab5] text-xs font-bold cursor-pointer">+ Añadir ejercicio</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl" style="background: var(--bg-elevated);">
+              <button onclick="stepPlanSessionLoad(${sIdx}, -5)" class="px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">−5</button>
+              <input type="range" min="0" max="100" value="${pts}" oninput="onPlanSessionLoadSlider(${sIdx}, this.value)" />
+              <button onclick="stepPlanSessionLoad(${sIdx}, 5)" class="px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle);">+5</button>
+            </div>
+
+            <div class="space-y-2">
+              ${sess.exercises.map((ex, exIdx) => {
+                const cat = getCatalogItem(ex.catalogId);
+                return `
+                  <div class="ftm-card-elevated p-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-bold">${cat.name}</p>
+                      <p class="text-[11px]" style="color: var(--text-secondary);">
+                        ${ex.sets} × ${ex.reps} · ${ex.weight} kg · RIR ${ex.rir}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openEditPlanModal(${sIdx}, ${exIdx})" class="px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer" style="border-color: var(--border-subtle);">Editar</button>
+                      <button onclick="openCatalogModal('plan_${sIdx}', ${exIdx})" class="px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer" style="border-color: var(--border-subtle);">Cambiar</button>
+                      <button onclick="removeExercise('plan_${sIdx}', ${exIdx})" class="px-2 py-1 rounded-lg text-[11px] font-bold border hover:text-rose-400 cursor-pointer" style="border-color: var(--border-subtle);">Quitar</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProgresoView() {
+      const completedEntries = Object.entries(state.completedSessionsMap || {});
+      const completedCount = completedEntries.length;
+      document.getElementById('progress-completed-badge').textContent = `${completedCount} / ${state.sessions.length} sesiones`;
+
+      const strip = document.getElementById('progress-sessions-toggle-strip');
+      strip.innerHTML = state.sessions.map((sess, idx) => {
+        const isDone = !!state.completedSessionsMap[idx];
+        return `
+          <button onclick="toggleProgressSessionComplete(${idx})" class="p-2 rounded-xl border text-left transition cursor-pointer ${
+            isDone ? 'bg-[#0abab5]/20 border-[#0abab5] text-[#0abab5]' : 'opacity-75 hover:opacity-100'
+          }" style="${!isDone ? 'background: var(--bg-elevated); border-color: var(--border-subtle);' : ''}">
+            <div class="flex items-center justify-between text-[10px] font-extrabold">
+              <span>Día ${idx + 1}</span>
+              <span>${isDone ? '✓ Hecha' : 'Pendiente'}</span>
+            </div>
+            <p class="text-[11px] font-bold truncate mt-0.5">${sess.name}</p>
+          </button>
+        `;
+      }).join('');
+
+      const completedSessionsList = completedEntries.map(([idxStr, entry]) => {
+        const idx = Number(idxStr);
+        return state.sessions[idx] || entry.snapshot;
+      }).filter(Boolean);
+
+      const completedVol = calculateMuscleVolumeFromSessions(completedSessionsList);
+      document.getElementById('progress-weekly-volume-bars').innerHTML = renderVolumeHorizontalBarsHTML(completedVol, 'progress');
+
+      // Resumen de estado semanal según volumen acumulado
+      const summaryCard = document.getElementById('weekly-status-summary-card');
+      const muscleKeys = Object.keys(MUSCLE_LANDMARKS);
+      const optimalCount = muscleKeys.filter(k => completedVol[k] >= MUSCLE_LANDMARKS[k].mev && completedVol[k] <= MUSCLE_LANDMARKS[k].mrv).length;
+      const overCount = muscleKeys.filter(k => completedVol[k] > MUSCLE_LANDMARKS[k].mrv).length;
+      const underCount = muscleKeys.filter(k => completedVol[k] < MUSCLE_LANDMARKS[k].mev).length;
+
+      let stateTitle = 'Volumen Bajo / Insuficiente para Crecer';
+      let stateBadge = 'bg-amber-500/15 text-amber-400 border border-amber-500/35';
+      let statePurpose = 'Con el volumen acumulado actual estás por debajo del MEV en varios grupos: sirve como estímulo base o de descarga/mantenimiento ligero, pero aún falta volumen para maximizar la ganancia muscular.';
+
+      if (overCount > 0) {
+        stateTitle = 'Carga Elevada / Riesgo de Sobrecarga en Algún Grupo';
+        stateBadge = 'bg-rose-500/15 text-rose-400 border border-rose-500/35';
+        statePurpose = `Has superado el MRV en ${overCount} grupo(s) muscular(es). Conviene moderar series o subir RIR para proteger la recuperación articular y sistémica.`;
+      } else if (completedCount >= Math.max(2, Math.ceil(state.sessions.length * 0.75)) && optimalCount >= 5) {
+        stateTitle = 'Estímulo Óptimo de Ganancia Muscular / Hipertrofia';
+        stateBadge = 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/35';
+        statePurpose = `Has completado ${completedCount} de ${state.sessions.length} sesiones con ${optimalCount} grupos en rango óptimo (MEV–MAV): estímulo ideal para ganancia muscular y progresión de fuerza.`;
+      } else if (completedCount > 0) {
+        stateTitle = 'Mantenimiento Muscular / Progreso en Curso';
+        stateBadge = 'bg-[#0abab5]/15 text-[#0abab5] border border-[#0abab5]/35';
+        statePurpose = `Llevas ${completedCount} de ${state.sessions.length} sesiones (${optimalCount} grupos en rango óptimo, ${underCount} bajo MEV). Mantén la adherencia en los días restantes para consolidar ganancia muscular.`;
+      }
+
+      summaryCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0abab5]">Balance y Estado Semanal</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${stateBadge}">${stateTitle}</span>
+        </div>
+        <p class="text-xs leading-relaxed" style="color: var(--text-primary);">${statePurpose}</p>
+      `;
+
+      // Historial desplegable
+      const histContainer = document.getElementById('progress-session-history');
+      if (completedEntries.length === 0) {
+        histContainer.innerHTML = `<p class="text-xs text-center py-3" style="color: var(--text-secondary);">Aún no hay sesiones completadas esta semana. Pulsa «Completar y Guardar Sesión» en Hoy o toca una sesión arriba.</p>`;
+        return;
+      }
+
+      histContainer.innerHTML = completedEntries.map(([idxStr, entry]) => {
+        const idx = Number(idxStr);
+        const sess = state.sessions[idx] || entry.snapshot;
+        if (!sess) return '';
+        const tonnage = sess.exercises.reduce((acc, ex) => acc + getExerciseTonnage(ex), 0);
+
+        return `
+          <details class="ftm-card-elevated p-3 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-extrabold">
+              <span class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#0abab5]/20 text-[#0abab5]">Día ${idx + 1}</span>
+                <span>${sess.name}</span>
+              </span>
+              <span class="text-[#0abab5]">${sess.exercises.length} ejerc. · ${tonnage.toLocaleString('es-ES')} kg ▼</span>
+            </summary>
+            <div class="mt-2.5 pt-2.5 border-t space-y-1.5 text-[11px]" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <p class="text-[10px] font-semibold text-[#0abab5]">Registrado: ${entry.completedAt || 'Esta semana'}</p>
+              ${sess.exercises.map(ex => {
+                const cat = getCatalogItem(ex.catalogId);
+                return `
+                  <div class="flex justify-between gap-2">
+                    <span>• ${cat.name} ${ex.substitutedFrom ? '(Adaptado)' : ''}</span>
+                    <span class="font-bold shrink-0">${ex.sets} × ${ex.reps} · ${ex.weight} kg</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================================
+       8. RENDERIZADO PESTAÑA "AJUSTES" (RECOMENDACIÓN + ALTA MANUAL COMPUESTA 1.0x)
+       ============================================================================ */
+    let selectedPrimaryMuscles = ['pecho'];
+    let selectedSecondaryMuscles = [];
+
+    function renderAjustesView() {
+      const s = state.settings;
+      document.querySelectorAll('.fscale-btn').forEach(btn => {
+        const active = Number(btn.dataset.fscale) === Number(s.fontScale);
+        btn.className = `fscale-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'tab-pill-active' : ''}`;
+      });
+
+      document.getElementById('btn-theme-dark').className = `py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${s.theme === 'dark' ? 'tab-pill-active' : ''}`;
+      document.getElementById('btn-theme-light').className = `py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${s.theme === 'light' ? 'tab-pill-active' : ''}`;
+
+      document.getElementById('btn-mob-on').className = `py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${s.mobilityEnabled ? 'tab-pill-active' : ''}`;
+      document.getElementById('btn-mob-off').className = `py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${!s.mobilityEnabled ? 'tab-pill-active' : ''}`;
+
+      document.querySelectorAll('.bweek-btn').forEach(btn => {
+        const active = btn.dataset.bweek === s.blockWeek;
+        btn.className = `bweek-btn py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${active ? 'tab-pill-active' : ''}`;
+      });
+
+      document.getElementById('gen-days').value = s.genDays;
+      document.getElementById('gen-split').value = s.genSplit;
+      document.getElementById('gen-goal').value = s.genGoal;
+      document.getElementById('gen-level').value = s.genLevel;
+      document.getElementById('gen-equip').value = s.genEquip;
+      document.getElementById('gen-extra-cardio').checked = !!s.genExtraCardio;
+
+      updateOptimalSplitRecommendation();
+      renderCustomExerciseFormControls();
+      renderCustomExercisesList();
+    }
+
+    function onGenDaysChange() {
+      state.settings.genDays = Number(document.getElementById('gen-days').value);
+      updateOptimalSplitRecommendation();
+      saveState();
+    }
+
+    function updateOptimalSplitRecommendation() {
+      const days = Number(document.getElementById('gen-days').value) || 4;
+      const rec = SPLIT_RECOMMENDATIONS[days] || SPLIT_RECOMMENDATIONS[4];
+      document.getElementById('optimal-split-text').innerHTML = `
+        <strong>${rec.label}:</strong> ${rec.reason}
+      `;
+    }
+
+    function applyRecommendedSplit() {
+      const days = Number(document.getElementById('gen-days').value) || 4;
+      const rec = SPLIT_RECOMMENDATIONS[days] || SPLIT_RECOMMENDATIONS[4];
+      document.getElementById('gen-split').value = rec.split;
+      state.settings.genSplit = rec.split;
+      saveState();
+      showToast(`✓ Estructura aplicada: ${rec.label}`);
+    }
+
+    function onCustomModalityChange() {
+      const mod = document.getElementById('custom-ex-modality').value;
+      const loadSel = document.getElementById('custom-ex-loadmode');
+      if (mod === 'Mancuernas') loadSel.value = 'dumbbell_pair';
+      else if (mod === 'Barra') loadSel.value = 'barbell';
+      else if (mod === 'Maquina') loadSel.value = 'stack';
+      else loadSel.value = 'bodyweight';
+    }
+
+    function renderCustomExerciseFormControls() {
+      const primContainer = document.getElementById('custom-ex-primary-chips');
+      primContainer.innerHTML = Object.entries(MUSCLE_LANDMARKS).map(([key, lm]) => {
+        const active = selectedPrimaryMuscles.includes(key);
+        return `
+          <button type="button" onclick="togglePrimaryMuscle('${key}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+            active ? 'bg-[#0abab5] text-[#061314] border-[#0abab5] shadow-sm' : 'opacity-80 hover:opacity-100'
+          }" style="${!active ? 'background: var(--bg-elevated); border-color: var(--border-subtle);' : ''}">
+            ${active ? '✓ ' : ''}${lm.name} (1.0×)
+          </button>
+        `;
+      }).join('');
+
+      const secContainer = document.getElementById('custom-ex-secondary-chips');
+      secContainer.innerHTML = Object.entries(MUSCLE_LANDMARKS).map(([key, lm]) => {
+        const isPrimary = selectedPrimaryMuscles.includes(key);
+        const active = selectedSecondaryMuscles.includes(key) && !isPrimary;
+        return `
+          <button type="button" onclick="toggleSecondaryMuscle('${key}')" ${isPrimary ? 'disabled' : ''} class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${
+            isPrimary
+              ? 'opacity-35 cursor-not-allowed'
+              : active
+              ? 'bg-[#0abab5]/20 text-[#0abab5] border-[#0abab5]/50 cursor-pointer'
+              : 'opacity-75 hover:opacity-100 cursor-pointer'
+          }" style="${!active ? 'background: var(--bg-elevated); border-color: var(--border-subtle);' : ''}">
+            ${active ? '✓ ' : ''}${lm.name} (0.5×)
+          </button>
+        `;
+      }).join('');
+    }
+
+    function togglePrimaryMuscle(key) {
+      if (selectedPrimaryMuscles.includes(key)) {
+        if (selectedPrimaryMuscles.length <= 1) {
+          showToast('⚠️ Debe haber al menos un músculo principal (1.0×)');
+          return;
+        }
+        selectedPrimaryMuscles = selectedPrimaryMuscles.filter(k => k !== key);
+      } else {
+        selectedPrimaryMuscles.push(key);
+        selectedSecondaryMuscles = selectedSecondaryMuscles.filter(k => k !== key);
+      }
+      renderCustomExerciseFormControls();
+    }
+
+    function toggleSecondaryMuscle(key) {
+      if (selectedPrimaryMuscles.includes(key)) return;
+      if (selectedSecondaryMuscles.includes(key)) {
+        selectedSecondaryMuscles = selectedSecondaryMuscles.filter(k => k !== key);
+      } else {
+        selectedSecondaryMuscles.push(key);
+      }
+      renderCustomExerciseFormControls();
+    }
+
+    function saveCustomExercise() {
+      const nameInput = document.getElementById('custom-ex-name');
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('⚠️ Escribe un nombre para el ejercicio');
+        return;
+      }
+
+      if (selectedPrimaryMuscles.length === 0) {
+        showToast('⚠️ Selecciona al menos un músculo principal (1.0×)');
+        return;
+      }
+
+      const pattern = document.getElementById('custom-ex-pattern').value;
+      const modality = document.getElementById('custom-ex-modality').value;
+      const loadMode = document.getElementById('custom-ex-loadmode').value;
+      const sets = Math.max(1, parseInt(document.getElementById('custom-ex-sets').value, 10) || 3);
+      const reps = document.getElementById('custom-ex-reps').value.trim() || '10-12';
+
+      const musclesMap = {};
+      selectedPrimaryMuscles.forEach(primKey => {
+        musclesMap[primKey] = 1.0;
+      });
+      selectedSecondaryMuscles.forEach(secKey => {
+        if (!musclesMap[secKey]) {
+          musclesMap[secKey] = 0.5;
+        }
+      });
+
+      const newCustom = {
+        id: 'custom_' + Date.now().toString(36),
+        name,
+        pattern,
+        modality,
+        loadMode,
+        loadNote: LOAD_MODE_LABELS[loadMode] || 'Peso de trabajo',
+        defaultSets: sets,
+        defaultReps: reps,
+        defaultWeight: loadMode === 'bodyweight' ? 0 : 20,
+        defaultRir: 2,
+        muscles: musclesMap,
+        risks: [],
+        travelTags: ['gym', 'db', 'bw_kb'],
+        isCustom: true
+      };
+
+      state.customExercises.push(newCustom);
+      nameInput.value = '';
+      selectedPrimaryMuscles = ['pecho'];
+      selectedSecondaryMuscles = [];
+      saveState();
+      renderAll();
+      showToast(`✓ «${name}» guardado en biblioteca y listo para volumen`);
+    }
+
+    function deleteCustomExercise(customId) {
+      state.customExercises = state.customExercises.filter(c => c.id !== customId);
+      saveState();
+      renderAll();
+      showToast('Ejercicio manual eliminado de la biblioteca');
+    }
+
+    function renderCustomExercisesList() {
+      const list = document.getElementById('custom-exercises-list');
+      if (!state.customExercises || state.customExercises.length === 0) {
+        list.innerHTML = `<p class="text-[11px]" style="color: var(--text-muted);">Aún no has creado ejercicios manuales.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.customExercises.map(c => {
+        const mSummary = Object.entries(c.muscles || {})
+          .map(([mKey, coeff]) => `${MUSCLE_LANDMARKS[mKey]?.name || mKey} (${coeff}×)`)
+          .join(', ');
+        return `
+          <div class="ftm-card-elevated px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-extrabold">${c.name}</span>
+              <span class="block text-[10px]" style="color: var(--text-secondary);">${PATTERN_SHORT_NAMES[c.pattern]} · ${c.modality} · ${mSummary}</span>
+            </div>
+            <button type="button" onclick="deleteCustomExercise('${c.id}')" class="text-xs font-bold text-rose-400 hover:underline cursor-pointer">Eliminar</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================================
+       9. ACCIONES GENERALES, SERIE A SERIE, SESIONES Y CATÁLOGO COMPLETO
+       ============================================================================ */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['hoy', 'plan', 'progreso', 'ajustes'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabId);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === tabId;
+        if (isAct) {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition cursor-pointer text-[#0abab5] bg-[#0abab5]/15';
+          btn.style.color = '';
+        } else {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-semibold transition cursor-pointer';
+          btn.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function changeActiveDayIndex(val) {
+      state.activeDayIndex = Number(val) || 0;
+      saveState();
+      renderAll();
+    }
+
+    function toggleShortTime() {
+      state.shortTime = !state.shortTime;
+      const sess = state.sessions[state.activeDayIndex];
+      if (sess) {
+        sess.exercises.forEach(ex => {
+          if (state.shortTime) {
+            ex.sets = Math.max(2, ex.sets - 1);
+          } else {
+            ex.sets = ex.baseSets || getCatalogItem(ex.catalogId).defaultSets;
+          }
+          ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs);
+        });
+      }
+      saveState();
+      renderAll();
+      showToast(state.shortTime ? '⚡ Modo Poco Tiempo activado (edición libre)' : 'Volumen estándar restaurado');
+    }
+
+    function toggleAntagonistSupersets() {
+      state.supersetsActive = !state.supersetsActive;
+      const sess = state.sessions[state.activeDayIndex];
+      if (state.supersetsActive && sess) getSessionSupersetPairs(sess);
+      saveState();
+      renderAll();
+      showToast(state.supersetsActive ? '🔗 Superseries Antagonistas agrupadas' : 'Vista individual restaurada');
+    }
+
+    function setFocusMode(mode) {
+      state.focusMode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function setEnergyLevel(lvl) {
+      state.energy = lvl;
+      const sess = state.sessions[state.activeDayIndex];
+      if (sess) {
+        sess.exercises.forEach(ex => {
+          const base = getCatalogItem(ex.catalogId);
+          if (lvl === 'baja') {
+            ex.rir = Math.min(4, base.defaultRir + 1);
+            ex.sets = Math.max(2, base.defaultSets - 1);
+          } else if (lvl === 'alta') {
+            ex.rir = Math.max(1, base.defaultRir - 1);
+            ex.sets = base.defaultSets + 1;
+          } else {
+            ex.rir = base.defaultRir;
+            ex.sets = base.defaultSets;
+          }
+          ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs);
+        });
+      }
+      saveState();
+      renderAll();
+      showToast(`Energía diaria: ${lvl.toUpperCase()} · Rutina autorregulada`);
+    }
+
+    function toggleEquipment(eqId) {
+      if (eqId === 'gym') {
+        state.equipment = ['gym'];
+      } else {
+        state.equipment = state.equipment.filter(e => e !== 'gym');
+        if (state.equipment.includes(eqId)) {
+          state.equipment = state.equipment.filter(e => e !== eqId);
+        } else {
+          state.equipment.push(eqId);
+        }
+        if (state.equipment.length === 0) state.equipment = ['bw_kb'];
+      }
+
+      if (!state.equipment.includes('gym')) {
+        const sess = state.sessions[state.activeDayIndex];
+        sess.exercises.forEach(ex => {
+          const cat = getCatalogItem(ex.catalogId);
+          const compatible = cat.travelTags && cat.travelTags.some(t => state.equipment.includes(t));
+          if (!compatible) {
+            const replacement = getFullCatalog().find(c =>
+              c.pattern === cat.pattern && c.travelTags && c.travelTags.some(t => state.equipment.includes(t))
+            ) || getFullCatalog().find(c => c.travelTags && c.travelTags.includes('bw_kb'));
+            if (replacement) {
+              ex.catalogId = replacement.id;
+              ex.weight = replacement.defaultWeight;
+              ex.reps = replacement.defaultReps;
+              ex.setLogs = buildSetLogs(ex.sets, replacement.defaultReps, replacement.defaultWeight, []);
+            }
+          }
+        });
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function toggleInjuryZone(zoneId) {
+      if (state.injuries[zoneId] !== undefined) {
+        delete state.injuries[zoneId];
+      } else {
+        state.injuries[zoneId] = 3;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function setInjurySeverity(zoneId, val) {
+      state.injuries[zoneId] = Number(val);
+      saveState();
+      renderAll();
+      if (val >= 4) {
+        showToast(`⚠️ ${getInjuryZoneLabel(zoneId)} (${val}/10): ejercicios sustituidos y Progreso actualizado`);
+      } else {
+        showToast(`ℹ️ ${getInjuryZoneLabel(zoneId)} (${val}/10): autorregulación suave activa`);
+      }
+    }
+
+    function removeInjuryZone(zoneId) {
+      delete state.injuries[zoneId];
+      saveState();
+      renderAll();
+    }
+
+    function clearAllInjuries() {
+      state.injuries = {};
+      saveState();
+      renderAll();
+      showToast('Molestias limpiadas');
+    }
+
+    function onTodayLoadSlider(val) {
+      const sess = state.sessions[state.activeDayIndex];
+      regulateSessionToTargetLoad(sess, Number(val));
+      saveState();
+      renderAll();
+    }
+
+    function stepTodayLoad(delta) {
+      const sess = state.sessions[state.activeDayIndex];
+      const current = calculateSessionLoadPoints(sess);
+      regulateSessionToTargetLoad(sess, Math.min(100, Math.max(0, current + delta)));
+      saveState();
+      renderAll();
+    }
+
+    function restoreTodayLoad() {
+      const sess = state.sessions[state.activeDayIndex];
+      sess.exercises.forEach(ex => {
+        const base = getCatalogItem(ex.catalogId);
+        ex.sets = base.defaultSets;
+        ex.rir = base.defaultRir;
+        ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs);
+      });
+      saveState();
+      renderAll();
+      showToast('Carga de la sesión restaurada');
+    }
+
+    function onPlanSessionLoadSlider(sIdx, val) {
+      regulateSessionToTargetLoad(state.sessions[sIdx], Number(val));
+      saveState();
+      renderAll();
+    }
+
+    function stepPlanSessionLoad(sIdx, delta) {
+      const current = calculateSessionLoadPoints(state.sessions[sIdx]);
+      regulateSessionToTargetLoad(state.sessions[sIdx], Math.min(100, Math.max(0, current + delta)));
+      saveState();
+      renderAll();
+    }
+
+    function applyMevRelocation() {
+      const vol = calculateMuscleVolumeFromSessions(state.sessions);
+      const belowMev = Object.entries(MUSCLE_LANDMARKS).filter(([k, lm]) => vol[k] < lm.mev);
+      if (belowMev.length === 0) return;
+
+      const [muscleKey, lm] = belowMev[0];
+      const sess = state.sessions[state.activeDayIndex];
+
+      const existing = sess.exercises.find(ex => (getCatalogItem(ex.catalogId).muscles[muscleKey] || 0) >= 0.6);
+      if (existing) {
+        existing.sets += 1;
+        existing.setLogs = buildSetLogs(existing.sets, existing.reps, existing.weight, existing.setLogs);
+      } else {
+        const candidate = getFullCatalog().find(c => (c.muscles[muscleKey] || 0) >= 1.0 && c.modality === 'Maquina')
+          || getFullCatalog().find(c => (c.muscles[muscleKey] || 0) >= 1.0);
+        if (candidate) {
+          sess.exercises.push(createExerciseInstance(candidate.id, { sets: 2 }));
+          if (state.supersetsActive) getSessionSupersetPairs(sess);
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast(`🧩 Volumen recuperado para ${lm.name}`);
+    }
+
+    function toggleMobilityDone() {
+      state.mobilityDoneToday = !state.mobilityDoneToday;
+      saveState();
+      renderTodayView();
+    }
+
+    function resolveSessionByContext(context) {
+      if (context === 'today') return state.sessions[state.activeDayIndex];
+      if (context.startsWith('plan_')) return state.sessions[Number(context.split('_')[1])];
+      return state.sessions[0];
+    }
+
+    function updateExerciseField(context, idx, field, value) {
+      const sess = resolveSessionByContext(context);
+      const ex = sess.exercises[idx];
+      if (!ex) return;
+
+      if (field === 'sets' || field === 'rir') {
+        ex[field] = Math.max(0, parseInt(value, 10) || 0);
+        if (field === 'sets') {
+          ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs);
+        }
+      } else if (field === 'weight') {
+        ex[field] = Math.max(0, parseFloat(value) || 0);
+        (ex.setLogs || []).forEach(l => { l.weightUsed = ex.weight; });
+      } else {
+        ex[field] = value;
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function updateSetLog(context, exIdx, sIdx, field, value) {
+      const sess = resolveSessionByContext(context);
+      const ex = sess.exercises[exIdx];
+      if (!ex || !ex.setLogs || !ex.setLogs[sIdx]) return;
+      if (field === 'repsDone') {
+        ex.setLogs[sIdx].repsDone = Math.max(0, parseInt(value, 10) || 0);
+      } else if (field === 'weightUsed') {
+        ex.setLogs[sIdx].weightUsed = Math.max(0, parseFloat(value) || 0);
+      }
+      ex.setLogs[sIdx].completed = true;
+      saveState();
+      renderAll();
+    }
+
+    function toggleSetLogDone(context, exIdx, sIdx) {
+      const sess = resolveSessionByContext(context);
+      const ex = sess.exercises[exIdx];
+      if (!ex || !ex.setLogs || !ex.setLogs[sIdx]) return;
+      ex.setLogs[sIdx].completed = !ex.setLogs[sIdx].completed;
+      saveState();
+      renderAll();
+    }
+
+    function removeExercise(context, idx) {
+      const sess = resolveSessionByContext(context);
+      const removed = sess.exercises.splice(idx, 1)[0];
+      if (removed && Array.isArray(sess.supersetPairs)) {
+        sess.supersetPairs = sess.supersetPairs
+          .map(pair => pair.filter(u => u !== removed.uid))
+          .filter(pair => pair.length > 0);
+        getSessionSupersetPairs(sess);
+      }
+      saveState();
+      renderAll();
+      showToast('Ejercicio quitado · Volumen actualizado');
+    }
+
+    /* Edición rápida en Plan */
+    let editPlanTarget = { sIdx: 0, exIdx: 0 };
+    function openEditPlanModal(sIdx, exIdx) {
+      editPlanTarget = { sIdx, exIdx };
+      const ex = state.sessions[sIdx].exercises[exIdx];
+      const cat = getCatalogItem(ex.catalogId);
+      document.getElementById('edit-plan-ex-title').textContent = cat.name;
+      document.getElementById('edit-plan-sets').value = ex.sets;
+      document.getElementById('edit-plan-reps').value = ex.reps;
+      document.getElementById('edit-plan-weight').value = ex.weight;
+      document.getElementById('edit-plan-rir').value = ex.rir;
+      document.getElementById('edit-plan-ex-modal').classList.remove('hidden');
+    }
+
+    function closeEditPlanModal() {
+      document.getElementById('edit-plan-ex-modal').classList.add('hidden');
+    }
+
+    function saveEditPlanModal() {
+      const { sIdx, exIdx } = editPlanTarget;
+      const ex = state.sessions[sIdx].exercises[exIdx];
+      ex.sets = Math.max(1, parseInt(document.getElementById('edit-plan-sets').value, 10) || 3);
+      ex.reps = document.getElementById('edit-plan-reps').value || '10-12';
+      ex.weight = Math.max(0, parseFloat(document.getElementById('edit-plan-weight').value) || 0);
+      ex.rir = Math.max(0, parseInt(document.getElementById('edit-plan-rir').value, 10) || 2);
+      ex.setLogs = buildSetLogs(ex.sets, ex.reps, ex.weight, ex.setLogs);
+      saveState();
+      closeEditPlanModal();
+      renderAll();
+      showToast('✓ Ejercicio actualizado en el Plan');
+    }
+
+    /* Finisher / HIIT */
+    function suggestOptimalFinisher() {
+      const sess = state.sessions[state.activeDayIndex];
+      const vol = calculateMuscleVolumeFromSessions(state.sessions);
+      const safeOptions = FINISHER_CATALOG.filter(f =>
+        !Object.entries(f.muscles).some(([m]) => vol[m] >= MUSCLE_LANDMARKS[m].mrv - 1)
+      );
+
+      const pool = safeOptions.length >= 2 ? safeOptions : FINISHER_CATALOG;
+      const pick1 = pool.find(p => p.type.includes('Core')) || pool[0];
+      const pick2 = pool.find(p => p.id !== pick1.id) || pool[1];
+
+      sess.finisher = {
+        rounds: state.shortTime ? 2 : 3,
+        format: '30s trabajo / 15s desc',
+        items: [{ ...pick1 }, { ...pick2 }]
+      };
+      saveState();
+      renderAll();
+      showToast('✨ Finisher óptimo ajustado a tu volumen semanal');
+    }
+
+    function changeFinisherRounds(delta) {
+      const sess = state.sessions[state.activeDayIndex];
+      sess.finisher.rounds = Math.min(8, Math.max(1, (sess.finisher.rounds || 3) + delta));
+      saveState();
+      renderAll();
+    }
+
+    function updateFinisherFormat(fmt) {
+      state.sessions[state.activeDayIndex].finisher.format = fmt;
+      saveState();
+    }
+
+    function updateFinisherItemReps(idx, val) {
+      const sess = state.sessions[state.activeDayIndex];
+      if (sess.finisher.items[idx]) {
+        sess.finisher.items[idx].repsOrTime = val;
+        saveState();
+      }
+    }
+
+    function removeFinisherItem(idx) {
+      state.sessions[state.activeDayIndex].finisher.items.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    /* Registro de Sesiones Completadas en Progreso */
+    function toggleCompleteTodaySession() {
+      const idx = state.activeDayIndex;
+      if (state.completedSessionsMap[idx]) {
+        delete state.completedSessionsMap[idx];
+        showToast('Sesión desmarcada de Progreso');
+      } else {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.completedSessionsMap[idx] = {
+          completedAt: `Día ${idx + 1} · ${timeStr}`,
+          snapshot: JSON.parse(JSON.stringify(state.sessions[idx]))
+        };
+        showToast('✓ Sesión completada · Revisa el feedback y Progreso');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleProgressSessionComplete(idx) {
+      if (state.completedSessionsMap[idx]) {
+        delete state.completedSessionsMap[idx];
+      } else {
+        state.completedSessionsMap[idx] = {
+          completedAt: `Día ${idx + 1} · Completada`,
+          snapshot: JSON.parse(JSON.stringify(state.sessions[idx]))
+        };
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetWeeklyProgress() {
+      state.completedSessionsMap = {};
+      saveState();
+      renderAll();
+      showToast('Progreso semanal reiniciado');
+    }
+
+    /* Ajustes y Generador */
+    function setFontScale(scale, label) {
+      state.settings.fontScale = scale;
+      document.documentElement.style.setProperty('--font-scale', scale);
+      saveState();
+      renderAjustesView();
+      showToast(`Tamaño de letra: ${label}`);
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      applyTheme(theme);
+      saveState();
+      renderAjustesView();
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const header = document.getElementById('main-header');
+      const nav = document.getElementById('bottom-nav');
+      if (theme === 'light') {
+        html.classList.add('light-theme');
+        html.classList.remove('dark');
+        if (header) header.style.background = 'rgba(242, 245, 248, 0.88)';
+        if (nav) nav.style.background = 'rgba(255, 255, 255, 0.94)';
+      } else {
+        html.classList.remove('light-theme');
+        html.classList.add('dark');
+        if (header) header.style.background = 'rgba(11, 14, 17, 0.82)';
+        if (nav) nav.style.background = 'rgba(11, 14, 17, 0.90)';
+      }
+    }
+
+    function setMobilitySetting(enabled) {
+      state.settings.mobilityEnabled = enabled;
+      saveState();
+      renderAll();
+    }
+
+    function setBlockWeek(weekLabel) {
+      state.settings.blockWeek = weekLabel;
+      document.getElementById('header-week-badge').textContent = `${weekLabel} · Mesociclo`;
+      saveState();
+      renderAjustesView();
+    }
+
+    function generateNewWeeklyPlan() {
+      const days = Number(document.getElementById('gen-days').value);
+      const split = document.getElementById('gen-split').value;
+      const goal = document.getElementById('gen-goal').value;
+      const level = document.getElementById('gen-level').value;
+      const equip = document.getElementById('gen-equip').value;
+      const extraCardio = document.getElementById('gen-extra-cardio').checked;
+
+      state.settings.genDays = days;
+      state.settings.genSplit = split;
+      state.settings.genGoal = goal;
+      state.settings.genLevel = level;
+      state.settings.genEquip = equip;
+      state.settings.genExtraCardio = extraCardio;
+
+      state.sessions = buildDefaultPlan(split, days, goal, level, equip, extraCardio);
+      state.activeDayIndex = 0;
+      state.completedSessionsMap = {};
+      saveState();
+      switchTab('plan');
+      showToast('⚡ Nueva rutina semanal generada y calibrada');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ftm-v2.8-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('📤 Copia de seguridad JSON descargada');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.sessions)) {
+            state = { ...getDefaultState(), ...imported };
+            saveState();
+            applyTheme(state.settings.theme);
+            document.documentElement.style.setProperty('--font-scale', state.settings.fontScale || 1);
+            renderAll();
+            showToast('📥 Copia JSON restaurada con éxito');
+          } else {
+            showToast('⚠️ Archivo JSON no válido');
+          }
+        } catch (err) {
+          showToast('⚠️ Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ============================================================================
+       10. MODAL CATÁLOGO COMPLETO (BLOQUE PRINCIPAL + FINISHER + MANUALES)
+       ============================================================================ */
+    let catalogModalTarget = { context: 'today', replaceIndex: null, isFinisher: false };
+    let selectedPatternFilter = 'all';
+    let selectedModalityFilter = 'all';
+
+    function openCatalogModal(context, replaceIndex) {
+      catalogModalTarget = { context, replaceIndex, isFinisher: false };
+      selectedPatternFilter = 'all';
+      selectedModalityFilter = 'all';
+
+      if (replaceIndex !== null) {
+        const sess = resolveSessionByContext(context);
+        const existing = sess.exercises[replaceIndex];
+        if (existing) selectedPatternFilter = getCatalogItem(existing.catalogId).pattern;
+      }
+
+      document.getElementById('catalog-modal-subtitle').textContent = 'Catálogo Completo (8 Patrones + Manuales)';
+      document.getElementById('catalog-modal-title').textContent = replaceIndex !== null ? 'Cambiar Ejercicio' : 'Añadir Ejercicio';
+      document.getElementById('catalog-search').value = '';
+      document.getElementById('catalog-pattern-filters').classList.remove('hidden');
+      document.getElementById('catalog-modality-filters').classList.remove('hidden');
+
+      renderCatalogFilters();
+      renderCatalogList();
+      document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function openFinisherCatalogModal(replaceIndex = null) {
+      catalogModalTarget = { context: 'today', replaceIndex, isFinisher: true };
+      selectedPatternFilter = 'all';
+      selectedModalityFilter = 'all';
+
+      document.getElementById('catalog-modal-subtitle').textContent = 'Todo el Catálogo (Finisher, Core, Máquinas, Peso Libre y Manuales)';
+      document.getElementById('catalog-modal-title').textContent = replaceIndex !== null ? 'Cambiar Ejercicio del Finisher' : 'Añadir Ejercicio al Finisher';
+      document.getElementById('catalog-search').value = '';
+      document.getElementById('catalog-pattern-filters').classList.remove('hidden');
+      document.getElementById('catalog-modality-filters').classList.remove('hidden');
+
+      renderCatalogFilters();
+      renderCatalogList();
+      document.getElementById('catalog-modal').classList.remove('hidden');
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('catalog-modal').classList.add('hidden');
+    }
+
+    function renderCatalogFilters() {
+      document.getElementById('catalog-pattern-filters').innerHTML = PATTERNS.map(p => `
+        <button onclick="setCatalogPattern('${p.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border transition cursor-pointer ${
+          selectedPatternFilter === p.id ? 'tab-pill-active border-[#0abab5]' : ''
+        }" style="${selectedPatternFilter !== p.id ? 'background: var(--bg-card-solid); border-color: var(--border-subtle);' : ''}">
+          ${p.label}
+        </button>
+      `).join('');
+
+      document.getElementById('catalog-modality-filters').innerHTML = MODALITIES.map(m => `
+        <button onclick="setCatalogModality('${m.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap border transition cursor-pointer ${
+          selectedModalityFilter === m.id ? 'bg-[#0abab5]/20 text-[#0abab5] border-[#0abab5]/50' : 'opacity-75'
+        }" style="${selectedModalityFilter !== m.id ? 'background: var(--bg-card-solid); border-color: var(--border-subtle);' : ''}">
+          ${m.label}
+        </button>
+      `).join('');
+    }
+
+    function setCatalogPattern(pid) {
+      selectedPatternFilter = pid;
+      renderCatalogFilters();
+      renderCatalogList();
+    }
+
+    function setCatalogModality(mid) {
+      selectedModalityFilter = mid;
+      renderCatalogFilters();
+      renderCatalogList();
+    }
+
+    function renderCatalogList() {
+      const q = document.getElementById('catalog-search').value.trim().toLowerCase();
+      const container = document.getElementById('catalog-list-container');
+
+      const allExercises = getFullCatalog();
+      const filtered = allExercises.filter(ex => {
+        const matchPattern = selectedPatternFilter === 'all' || ex.pattern === selectedPatternFilter;
+        const matchMod = selectedModalityFilter === 'all' || ex.modality === selectedModalityFilter;
+        const matchQuery = !q || ex.name.toLowerCase().includes(q) || (PATTERN_SHORT_NAMES[ex.pattern] || '').toLowerCase().includes(q) || ex.modality.toLowerCase().includes(q);
+        return matchPattern && matchMod && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-center py-6" style="color: var(--text-secondary);">No hay ejercicios con ese filtro.</p>`;
+        return;
+      }
+
+      const currentVol = calculateMuscleVolumeFromSessions(state.sessions);
+
+      container.innerHTML = filtered.map(ex => {
+        const primaryMuscleKey = Object.entries(ex.muscles || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+        const lm = MUSCLE_LANDMARKS[primaryMuscleKey];
+        const projectedSets = lm ? ((currentVol[primaryMuscleKey] || 0) + ex.defaultSets).toFixed(1) : null;
+        const clickHandler = catalogModalTarget.isFinisher
+          ? `selectExerciseForFinisher('${ex.id}')`
+          : `selectExerciseFromCatalog('${ex.id}')`;
+
+        return `
+          <button onclick="${clickHandler}" class="w-full text-left ftm-card-elevated p-3 hover:border-[#0abab5] transition flex items-center justify-between gap-2 cursor-pointer">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase text-[#0abab5]">${PATTERN_SHORT_NAMES[ex.pattern] || 'Patrón'} · ${ex.modality}</span>
+                ${ex.isCustom ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Manual</span>` : ''}
+                ${lm ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/5 text-slate-300">${lm.name}: ${projectedSets} / ${lm.mrv} MRV</span>` : ''}
+              </div>
+              <h4 class="text-xs font-extrabold">${ex.name}</h4>
+              <p class="text-[10px]" style="color: var(--text-secondary);">${ex.defaultSets}×${ex.defaultReps} · ${ex.loadNote || ''}</p>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl bg-[#0abab5]/15 text-[#0abab5] text-xs font-bold shrink-0">Elegir</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectExerciseFromCatalog(catalogId) {
+      const { context, replaceIndex } = catalogModalTarget;
+      const sess = resolveSessionByContext(context);
+      const newEx = createExerciseInstance(catalogId);
+
+      if (replaceIndex !== null && sess.exercises[replaceIndex]) {
+        const oldUid = sess.exercises[replaceIndex].uid;
+        newEx.uid = oldUid;
+        sess.exercises[replaceIndex] = newEx;
+        showToast('🔄 Ejercicio cambiado · Volumen actualizado');
+      } else {
+        sess.exercises.push(newEx);
+        if (state.supersetsActive) getSessionSupersetPairs(sess);
+        showToast('✓ Ejercicio añadido a la sesión');
+      }
+
+      saveState();
+      closeCatalogModal();
+      renderAll();
+    }
+
+    function selectExerciseForFinisher(catalogId) {
+      const cat = getCatalogItem(catalogId);
+      const sess = state.sessions[state.activeDayIndex];
+      if (!sess.finisher) sess.finisher = { rounds: 3, format: '30s trabajo / 15s desc', items: [] };
+
+      const finisherItem = {
+        id: cat.id,
+        name: cat.name,
+        type: `${PATTERN_SHORT_NAMES[cat.pattern] || 'Catálogo'} · ${cat.modality}`,
+        repsOrTime: cat.defaultReps || '12 reps',
+        muscles: { ...(cat.muscles || { core: 0.5 }) }
+      };
+
+      if (catalogModalTarget.replaceIndex !== null && sess.finisher.items[catalogModalTarget.replaceIndex]) {
+        sess.finisher.items[catalogModalTarget.replaceIndex] = finisherItem;
+        showToast('🔄 Finisher actualizado con ejercicio del catálogo');
+      } else {
+        sess.finisher.items.push(finisherItem);
+        showToast('🔥 Ejercicio añadido al Finisher');
+      }
+
+      saveState();
+      closeCatalogModal();
+      renderAll();
+    }
+
+    /* ============================================================================
+       11. RELOJ DUAL (DESCANSO SERIES + HIIT / TABATA CON WEB AUDIO API)
+       ============================================================================ */
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.16, count = 1) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < count; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + duration);
+        }
+      } catch (e) {}
+    }
+
+    let restRemaining = 90;
+    let restDefault = 90;
+    let restTimerId = null;
+
+    let hiitTimerId = null;
+    let hiitState = { phase: 'work', round: 1, remaining: 30 };
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function openDualTimerModal() {
+      document.getElementById('timer-modal').classList.remove('hidden');
+    }
+
+    function closeDualTimerModal() {
+      document.getElementById('timer-modal').classList.add('hidden');
+    }
+
+    function switchTimerMode(mode) {
+      document.getElementById('timer-panel-rest').classList.toggle('hidden', mode !== 'rest');
+      document.getElementById('timer-panel-hiit').classList.toggle('hidden', mode !== 'hiit');
+      document.getElementById('btn-tmode-rest').className = `py-2 rounded-xl text-xs font-bold transition cursor-pointer ${mode === 'rest' ? 'tab-pill-active' : ''}`;
+      document.getElementById('btn-tmode-hiit').className = `py-2 rounded-xl text-xs font-bold transition cursor-pointer ${mode === 'hiit' ? 'tab-pill-active' : ''}`;
+    }
+
+    function setRestSeconds(sec) {
+      clearInterval(restTimerId);
+      restTimerId = null;
+      restDefault = sec;
+      restRemaining = sec;
+      document.getElementById('rest-clock-display').textContent = formatMMSS(restRemaining);
+      document.getElementById('btn-rest-start').textContent = '▶ Iniciar';
+    }
+
+    function toggleRestTimer() {
+      if (restTimerId) {
+        clearInterval(restTimerId);
+        restTimerId = null;
+        document.getElementById('btn-rest-start').textContent = '▶ Reanudar';
+        return;
+      }
+      playBeep(660, 0.1, 1);
+      document.getElementById('btn-rest-start').textContent = '⏸ Pausar';
+      restTimerId = setInterval(() => {
+        restRemaining--;
+        document.getElementById('rest-clock-display').textContent = formatMMSS(Math.max(0, restRemaining));
+        document.getElementById('header-timer-label').textContent = formatMMSS(Math.max(0, restRemaining));
+        if (restRemaining <= 0) {
+          clearInterval(restTimerId);
+          restTimerId = null;
+          playBeep(980, 0.18, 3);
+          document.getElementById('btn-rest-start').textContent = '▶ Iniciar';
+          document.getElementById('header-timer-label').textContent = 'Reloj Dual';
+          showToast('⏱️ Descanso completado · ¡Siguiente serie!');
+        }
+      }, 1000);
+    }
+
+    function resetRestTimer() {
+      setRestSeconds(restDefault);
+      document.getElementById('header-timer-label').textContent = 'Reloj Dual';
+    }
+
+    function resetHiitTimer() {
+      clearInterval(hiitTimerId);
+      hiitTimerId = null;
+      const work = Number(document.getElementById('hiit-work-input').value) || 30;
+      hiitState = { phase: 'work', round: 1, remaining: work };
+      document.getElementById('hiit-phase-label').textContent = 'LISTO · RONDA 1';
+      document.getElementById('hiit-clock-display').textContent = formatMMSS(work);
+      document.getElementById('btn-hiit-start').textContent = '▶ Iniciar HIIT';
+      document.getElementById('header-timer-label').textContent = 'Reloj Dual';
+    }
+
+    function toggleHiitTimer() {
+      if (hiitTimerId) {
+        clearInterval(hiitTimerId);
+        hiitTimerId = null;
+        document.getElementById('btn-hiit-start').textContent = '▶ Reanudar';
+        return;
+      }
+      const workSec = Number(document.getElementById('hiit-work-input').value) || 30;
+      const restSec = Number(document.getElementById('hiit-rest-input').value) || 15;
+      const maxRounds = Number(document.getElementById('hiit-rounds-input').value) || 6;
+
+      playBeep(880, 0.15, 1);
+      document.getElementById('btn-hiit-start').textContent = '⏸ Pausar';
+
+      hiitTimerId = setInterval(() => {
+        hiitState.remaining--;
+        if (hiitState.remaining <= 3 && hiitState.remaining > 0) playBeep(520, 0.08, 1);
+
+        if (hiitState.remaining <= 0) {
+          if (hiitState.phase === 'work') {
+            if (hiitState.round >= maxRounds) {
+              clearInterval(hiitTimerId);
+              hiitTimerId = null;
+              playBeep(1040, 0.2, 3);
+              document.getElementById('hiit-phase-label').textContent = '¡HIIT COMPLETADO!';
+              document.getElementById('hiit-clock-display').textContent = '00:00';
+              document.getElementById('btn-hiit-start').textContent = '▶ Iniciar HIIT';
+              document.getElementById('header-timer-label').textContent = 'Reloj Dual';
+              return;
+            }
+            hiitState.phase = 'rest';
+            hiitState.remaining = restSec;
+            playBeep(440, 0.2, 2);
+          } else {
+            hiitState.phase = 'work';
+            hiitState.round += 1;
+            hiitState.remaining = workSec;
+            playBeep(880, 0.18, 2);
+          }
+        }
+
+        const pText = hiitState.phase === 'work' ? `TRABAJO · RONDA ${hiitState.round}/${maxRounds}` : `DESCANSO · RONDA ${hiitState.round}/${maxRounds}`;
+        document.getElementById('hiit-phase-label').textContent = pText;
+        document.getElementById('hiit-clock-display').textContent = formatMMSS(hiitState.remaining);
+        document.getElementById('header-timer-label').textContent = `R${hiitState.round} · ${formatMMSS(hiitState.remaining)}`;
+      }, 1000);
+    }
+
+    /* ============================================================================
+       12. UTILIDADES Y ARRANQUE
+       ============================================================================ */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const t = document.getElementById('ftm-toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+    }
+
+    function renderAll() {
+      renderTodayView();
+      renderPlanView();
+      renderProgresoView();
+      renderAjustesView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.settings.theme || 'dark');
+      document.documentElement.style.setProperty('--font-scale', state.settings.fontScale || 1);
+      document.getElementById('header-week-badge').textContent = `${state.settings.blockWeek || 'Sem 1'} · Mesociclo`;
+      setupPWAManifestAndIcon();
+      initSplash();
+      switchTab(state.activeTab || 'hoy');
+    });
+  </script>
+</body>
+</html>
